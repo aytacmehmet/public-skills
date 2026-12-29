@@ -1,25 +1,25 @@
 {
   "format": "plugin-package/1",
-  "version": "3.5.0",
+  "version": "3.5.1",
   "excluded": [
     "PACKAGE-MANIFEST.json"
   ],
   "files": {
     ".claude-plugin/plugin.json": {
-      "sha256": "3a9f101acc1d36d8d83b41945cc8eb02dd4220c3d228375b17d0035799b297cc",
+      "sha256": "56bac7ab54e0d2914286ae64555948ada8805839299c47c742db66ed49cf5e32",
       "bytes": 349
     },
     ".codex-plugin/plugin.json": {
-      "sha256": "e573483ffef0eeeef058c23c492743a5e1ce8ad7d34b8bf23a309798972f85b9",
+      "sha256": "b6d970704418b5625ba2a37ee3c4521441f62d14177c6c8900ec65e6bb08ff75",
       "bytes": 407
     },
     "CHANGELOG.md": {
-      "sha256": "7d6600d9328b1092c1a135c9d6a08d633e09ff2383ac16984a0633e1d9ed4402",
-      "bytes": 4207
+      "sha256": "b78ea4ca0aeeb09eb5f22c1a275b70d77a6946e9430a7939bd6d9b7aa9a8cf07",
+      "bytes": 4402
     },
     "CHANGELOG.tr.md": {
-      "sha256": "b830fdd504166b4db96d4c4c7a8a1d84fd957e3777cf7860dc70784eb14c51b5",
-      "bytes": 4368
+      "sha256": "15e0a25a77f8afb7baa80775b506f47151e72eaaaa63fa222d8716977e3f632e",
+      "bytes": 4583
     },
     "LICENSE": {
       "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
@@ -34,15 +34,15 @@
       "bytes": 758
     },
     "PUBLICATION.json": {
-      "sha256": "aaf334a1eeb5863d2684c1d88a2366e15ee30940f4be87ffb073767be6250e6b",
-      "bytes": 13920
+      "sha256": "09daa46452023c97998f2ed21d3cfce2d8ee4d8452149880b75949f79758bee6",
+      "bytes": 14061
     },
     "README.md": {
-      "sha256": "af850ae333a1a2bcea985a355396e778be3d857e634a6acf092edf99ce1a10d8",
+      "sha256": "3dbb43bf0735e53cea3fd1f4eed1b6fae7c815121a9385834552ef985e6844a1",
       "bytes": 13827
     },
     "README.tr.md": {
-      "sha256": "0cc18124e903d63c1fd175c3acf7b3d6bd6e89d9f766faaed28bd64172eb52dd",
+      "sha256": "72eb89e2d18ee7bb0ef2cd2cf03c17aefc0bbbe4150cd8582145f5e23cdfcec5",
       "bytes": 14554
     },
     "agents/byw-preparation.md": {
@@ -146,7 +146,7 @@
       "bytes": 1682
     },
     "metadata/agent-plugin.json": {
-      "sha256": "790d1023150e573c8abd46ab53e7418950a8284abd95cbd2eb151cca26e06bea",
+      "sha256": "f179b6fa1b53332d3809760926b78acc4e1b87d7a5c62e1bf784e87cb218814d",
       "bytes": 509
     },
     "provenance/upstream-export.json": {
@@ -258,7 +258,7 @@
       "bytes": 2948
     },
     "skills/belirtim-yazmani/SKILL.md": {
-      "sha256": "a64c8886f1bec54513c1fcf216b44a2eb92179808bc1857bf7d96fdac9d3d57e",
+      "sha256": "593bc119c057ddc9a9ec07232e420c6bda0490e1c3865ba220bd0985e7604756",
       "bytes": 7605
     },
     "skills/belirtim-yazmani/agents/openai.yaml": {

@@ -2,6 +2,11 @@
 
 English · [Türkçe](CHANGELOG.tr.md)
 
+## 3.5.1 — 2026-12-29
+
+- Skill optimization: one complete independent reader and one clean stable round by default; clean unchanged reviews are reused.
+- Align the README and release version.
+
 ## 3.3.0 — 2026-10-09
 
 - Import the complete committed private 3.3.0 plugin recorded in PUBLICATION.json, including shared runtime, schemas, codec, reader definitions, hooks, all tests and selective instruction routes.

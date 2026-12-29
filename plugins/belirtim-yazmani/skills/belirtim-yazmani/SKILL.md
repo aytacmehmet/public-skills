@@ -2,7 +2,7 @@
 name: belirtim-yazmani
 description: "Prepare, update and validate SAP Cloud ERP FS/TS specifications and coordinated developer handoff ZIPs. Use for belirtim hazırlama/güncelleme, FS/TS yazımı and geliştirici handoff paketi requests. Ask consultant business/design questions; delegate bounded implementation choices. Excludes application coding, SAP tenant operations and effort estimates."
 metadata:
-  version: "3.5.0"
+  version: "3.5.1"
   family: "fs-ts-spec-writing"
 ---
 # Spec Writer

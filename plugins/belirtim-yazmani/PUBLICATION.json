@@ -1,10 +1,10 @@
 {
   "format": "plugin-publication/1",
-  "version": "3.5.0",
+  "version": "3.5.1",
   "repository": "aytacmehmet/public-skills",
   "marketplace": "aytacmehmet-public",
   "firstPublicPluginRelease": false,
-  "previousPublicVersion": "3.3.0",
+  "previousPublicVersion": "3.5.0",
   "upstream": {
     "repository": "aytacmehmet/private-skills-plugins",
     "ref": "main",
@@ -367,7 +367,11 @@
     "README.tr.md",
     "docs/CHANGES.md",
     "docs/CHANGES.tr.md",
-    "skills/belirtim-yazmani/scripts/check_package.py"
+    "skills/belirtim-yazmani/scripts/check_package.py",
+    ".claude-plugin/plugin.json",
+    ".codex-plugin/plugin.json",
+    "metadata/agent-plugin.json",
+    "skills/belirtim-yazmani/SKILL.md"
   ],
   "preservedHistoricalQualification": [
     "docs/QUALIFICATION-3.1.toon",

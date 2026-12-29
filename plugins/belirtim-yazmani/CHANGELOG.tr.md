@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) · Türkçe
 
+## 3.5.1 — 2026-12-29
+
+- Skill optimizasyonu: varsayılan olarak bir tam bağımsız okuyucu ve bir temiz kararlı tur; değişmeyen temiz inceleme yeniden kullanılır.
+- README ve sürüm numarası eşitlendi.
+
 ## 3.3.0 — 2026-10-09
 
 - PUBLICATION.json içinde kaydedilen commit edilmiş tam private 3.3.0 plugin'i aktar; ortak runtime, schema, codec, okuyucu tanımları, hook'lar, tüm testler ve seçici talimat rotaları dahil.
