@@ -34,16 +34,16 @@
       "bytes": 758
     },
     "PUBLICATION.json": {
-      "sha256": "a3f107550f16ce9e73b46d10aebb6791083b12a2463280a8813992330216c21a",
-      "bytes": 14005
+      "sha256": "aaf334a1eeb5863d2684c1d88a2366e15ee30940f4be87ffb073767be6250e6b",
+      "bytes": 13920
     },
     "README.md": {
-      "sha256": "d6eeb8e97b71a63243f5ce5e6a35dd4b8f1c33b740d58df719ba7b8cb8e3c175",
-      "bytes": 11631
+      "sha256": "af850ae333a1a2bcea985a355396e778be3d857e634a6acf092edf99ce1a10d8",
+      "bytes": 13827
     },
     "README.tr.md": {
-      "sha256": "325564e6a008b0b1975e9d30ab1b140960fd2c9b755bd4ff27b7aef79a82dc03",
-      "bytes": 12244
+      "sha256": "0cc18124e903d63c1fd175c3acf7b3d6bd6e89d9f766faaed28bd64172eb52dd",
+      "bytes": 14554
     },
     "agents/byw-preparation.md": {
       "sha256": "43c4bf9c416a6ab356b4cdc1b65b8b57f37894690519a9b89f32f79aa030009c",
@@ -250,12 +250,12 @@
       "bytes": 2418
     },
     "skills/belirtim-yazmani/README.md": {
-      "sha256": "cbd173e1e056efe5489a37eb34d666ed837519e40a09110597f2ac713a9ce327",
-      "bytes": 2282
+      "sha256": "7bfb89a3cba4514d0164d51932fcded6ecc2fdde17079dd48fecbe6230fbff2d",
+      "bytes": 2772
     },
     "skills/belirtim-yazmani/README.tr.md": {
-      "sha256": "ddc10eb9bf7f557a2a85868cc72887f88d4bc6efcbe53e34cd619cf3d2bc0214",
-      "bytes": 2433
+      "sha256": "8de45bc56db628367ca7032d844092b900c87153c28044695f9530ada70c14f5",
+      "bytes": 2948
     },
     "skills/belirtim-yazmani/SKILL.md": {
       "sha256": "a64c8886f1bec54513c1fcf216b44a2eb92179808bc1857bf7d96fdac9d3d57e",

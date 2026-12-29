@@ -1,16 +1,34 @@
-# Belirtim Yazmanı 3.3.0
+# Belirtim Yazmanı 3.5.0
 
 [English](README.md) · Türkçe
 
-## 3.3 kabul ve seçici çalışma
+## 3.5.0 skill optimizasyonu
+
+Bu sürüm, optimize edilmiş inceleme akışını açık pakete getirir: varsayılan olarak üç okuyucu ve iki tur yerine bir tam bağımsız okuyucu ve bir temiz kararlı tur kullanılır. Değişmeyen temiz inceleme yeniden kullanılır, yinelenen inceleme istekleri engellenir. Diğer tüm kabul kapıları korunur.
+
+## Güncel 3.4.0 inceleme ve tekrar politikası
+
+22 kural gövdesinden yalnız R-BYW-17 değişir: varsayılan bir tam bağımsız kör okuyucu ve bir temiz kararlı tur. Okuyucu her gereksinimi, kabul sonucunu, gerçek PNG/işareti ve kod içermeyen mimari planı kapsar. Diğer A-F, açıklık, kaynak/hash/pointer, gerçek onay, yürütme kaydı, kapasite/bütçe, tarafsızlık ve değişmez ZIP kapıları korunur.
+
+Değişmeyen temiz inceleme yeniden kullanılır; eksik kullanıcı sonuç kabulü yeni tur açmaz. Bekleyen/çalışan düzenlenmiş istek çoğaltılamaz. Yalnız gerçek başarısız yönetilen yürütme aynı ücretlendirilmiş mantıksal görevi yeniden deneyebilir. Ayrı ek inceleme `eval-request --additional-review --reason <somut-risk> --confirmed --receipt <gerçek-kabul>` ister; tavanlar hedef değildir. Düzenlemeleri toplayın, etkilenen deterministik kontrolleri ve bağımlılarını çalıştırın, kararlı plugin doğrulamasını bir kez yapın. Rutin FS/TS tarihsel sağlayıcı/token benchmarkı başlatmaz.
+
+Mevcut düzenlenmiş protocol 3.3 kayıt/teyitleri kendi üç rol/iki tur kabulüyle korunur; yarım iş yeniden adlandırılmaz veya tekrar düzenlenmez. Public handoff şeması 3.0 kalır. Güncel [doğrulama](docs/VERIFICATION.tr.md) ve [yeterlilik kaydı](docs/QUALIFICATION-3.4.0.json) önceki sürüm kanıtlarından ayrıdır. Aşağıdaki tarihsel sürüm notları özgün kapsamlarını korur; güncel iş akışı skill referanslarındadır.
+
+
+
+## Tarihsel 3.3.1 bakım ve kanıt
+
+22 R-BYW kuralının satırları 3.3.0 ile byte düzeyinde aynıdır. Ayrıntılı CLI yönlendirmeleri references/workflow.md içine taşınarak değişmeyen giriş dosyası sınırı altında bakım payı açıldı. Runtime, şemalar, hook'lar, ajanlar, testler ve tüm son kabul kapıları korundu. [Güncel doğrulama](docs/VERIFICATION.tr.md) ve [kaynağa bağlı deterministik kayıt](docs/QUALIFICATION-3.3.1.json) incelenebilir; tarihsel kayıtların kapsamı değişmez. Native host, okuyucu/görsel, sağlayıcı maliyeti, hosted CI ve SAP kanıtları ayrı kalır.
+
+## Tarihsel 3.3 kabul ve seçici çalışma
 
 Protocol 3.3, üç atanmış rolü ve oracle kabulünü bağlar. Senaryo uyumu yanıt dizisinin sırasından bağımsız olarak okuyucu kimliğiyle karşılaştırılır. Preflight, sağlanan kaynak/sözleşme/metinlerde mevcut testlerin açık beklenen cevaplarını veya diğer okuyucu yanıtlarını engeller; özgün içerik tam korunur ve güvensiz kaynak sözleşmesi dispatch öncesi çözülmelidir. Eski 3.0/3.1/3.2 paketleri açık tarihsel salt okuma girdileri olarak kalır.
 
 Hazırlık engelleri çocuk kabulünü durdurur; tek yazar eksikleri kapatabilir. Ortak coordinator ACTIVE seçilmiş workspace/episode profillerini kaydeder; bunların en düşük profil/host eşzamanlılığını, en fazla üç çocuğu uygular. Başarılı ve kaydedilmiş handoff katılımı kapatır, harcanan girişim geçmişini silmez. Otomatik süre dolumu, kota iadesi veya model değişimi eklenmez.
 
-Kısa giriş ve yalnız gerekli intake, dispatch veya model rotası okunur. Birden fazla `--reference-id`, tek doğrulanmış paket yüklemesiyle seçili alt kümeyi çözer; tek kimlik çıktısı değişmez. `status` snapshot'ı bir kez değerlendirir. Ara değişikliklerde `python -X utf8 -B scripts/check.py --changed scripts/<changed-file>.py`; aday kararlı olduğunda bir kez `--final` kullanın. Doğrulayıcı etkilenen deterministik testleri seçer, LLM başlatmaz. Final handoff için tüm A-F kapıları, üç tam bağımsız okuyucu ve iki temiz kararlı tur gereklidir.
+Kısa giriş ve yalnız gerekli intake, dispatch veya model rotası okunur. Birden fazla `--reference-id`, tek doğrulanmış paket yüklemesiyle seçili alt kümeyi çözer; tek kimlik çıktısı değişmez. `status` snapshot'ı bir kez değerlendirir. Ara değişikliklerde `python -X utf8 -B scripts/check.py --changed scripts/<changed-file>.py`; aday kararlı olduğunda bir kez `--final` kullanın. Doğrulayıcı etkilenen deterministik testleri seçer, LLM başlatmaz. Final handoff için tüm A-F kapıları ve güncel bir okuyucu/bir temiz tur politikası gereklidir.
 
-## 3.2.2 okuyucu kaynak havuzu
+## Tarihsel 3.2.2 okuyucu kaynak havuzu
 
 Her protocol 3.2 okuyucu paketinde dosya hash başına tek tam kaynak bulunur; referanslar kaynak kimliği/hash/pointer bağını korur. Runtime kaynağı bir kez decode eder ve aşırı serileştirme hacminde çıktı üretmeden BLOCKED verir. `read-reference <packet> --reference-id <ID>` kullanın veya tekrar erişim için `source_pool.Reader` nesnesini bir kez oluşturun. Eski paketler açık `--allow-legacy` seçeneğiyle salt okunur erişimdir; eski inceleme kayıtları ve yürütme teyidi yeni protokol için güncel kredi sağlamaz. Public şema, profil bütçeleri, üç tam okuyucu, körlük, onaylar ve iki temiz tur korunur.
 
@@ -45,16 +63,16 @@ Geliştirmenin çalışma yoğunluğu için **Lite / Yalın, Plus / Gelişmiş, 
 | Max / Doruk | 4 | 3 | 16 |
 | Ultra / Üstün | 6 | 3 | 18 |
 
-Her profil final tur başına tüm kapsamı okuyan üç bağımsız okuyucuyu ve aynı güncel snapshot üzerinde iki temiz turu korur. Okuyucu deneme tavanı her episode'da 12'dir; hazırlık tavanları koşulludur, hedef değildir. Başarısız/iptal denemeler, tekrarlar ve revizyonlar bütçede sayılmaya devam eder. Profil/host/koordineli çalışma sınırları birlikte uygulanır; en çok üç alt ajan açılır, iç içe ajan açılmaz. Bağlı workspace'ler ortak coordinator dosyasını kullanır; ilgisiz host işlerinin dolu slotları ayrıca hesaba katılır. Bilinmeyen/yetersiz tam-okuyucu kapasitesi final çalıştırmayı/teslimi durdurur. Daha düşük seçim korunur; sığmayan plan için açık bölme/profil/bütçe kararı beklenir.
+Her profil varsayılan olarak tüm kapsamı okuyan bir bağımsız okuyucu ve aynı güncel snapshot üzerinde bir temiz tur kullanır. Okuyucu deneme tavanı her episode'da 12'dir; hazırlık tavanları koşulludur, hedef değildir. Başarısız/iptal denemeler, tekrarlar ve revizyonlar bütçede sayılmaya devam eder. Profil/host/koordineli çalışma sınırları birlikte uygulanır; en çok üç alt ajan açılır, iç içe ajan açılmaz. Bağlı workspace'ler ortak coordinator dosyasını kullanır; ilgisiz host işlerinin dolu slotları ayrıca hesaba katılır. Bilinmeyen/yetersiz tam-okuyucu kapasitesi final çalıştırmayı/teslimi durdurur. Daha düşük seçim korunur; sığmayan plan için açık bölme/profil/bütçe kararı beklenir.
 
 Skill dizininden mutlak `scripts/bv2.py` yolunu çözerek `work-profiles catalog`, `work-recommend`, `work-select`, `work-status`, `work-admit`, `work-begin` ve `work-finish` kullanın. Gerçek alt ajan çalıştırma host skill'ine aittir; CLI özel seçim, kota rezervasyonu, receipt ve ilerleme kontrollerini saklar. Sabit modelle subprocess başlatmaz. Okuyucu paketi üretimi gerçek okuyucu yürütmesi değildir: her çalıştırılan okuyucu ayrı rezerve edilir ve tamamlanır. Argümanlar, puanlama, kapasite ve toparlama için [çalışma profili protokolüne](skills/belirtim-yazmani/references/work-profiles.md) bakın.
 
 Command hook adaptörleri işlem kapsamıyla sınırlı ilerleme kontrolü/diagnostic ekler. Native leaf PreToolUse gerçek çağrı kimliğini gerektirir ve zaten bütçede sayılan rezervasyonu açıkça seçilen harici coordinator içinde atomik olarak bu çağrıya bağlar; aynı host/olay kimliği tekrarında işlem yinelenmez, farklı çağrı kimliği aynı denemeyi kullanamaz. Bu hook yalnız coordinator rezervasyonuna yazar; workspace belirtimi ve kullanıcı ayarları değişmez. Hook keşfi, güveni ve runtime ayrı kanıtlardır; hook atlandığında veya desteklenmediğinde açık core kontrolü final teslimi korur. Yetenek/model erişimi, görsel destek ve telemetri özel kayıtta açıkça tutulur; ölçülmüş tasarruf, sağlayıcı çalıştırma ve native host hook kalifikasyonu ayrı kanıt gerektirir. Çalışma profili kaydı geliştirici ZIP'ine girmez.
 
-## 3.1 kullanımı
+## Güncel kullanım
 Güncel engeller ve sonraki işlem için `status <workspace> --assets-root <inputs>` çalıştırın. Son okuyuculardan önce `preflight <workspace> --assets-root <inputs>` kullanın; eksik dosya, kaynak eşlemesi, referans, pointer, açık iş kararı ve bağımlılık sözleşmesi değerlendirme paketi üretimini durdurur. Salt okunurdur ve teslim onayı vermez. `check-plan`/`check-record` aynı dosya kökünü alır; doğrulayıcı byte ve gerçek dosya parmak izleri ile işlev, UI, nesne ve kayıt birimlerini kullanır.
 
-Tarihsel özel inceleme protokolü 3.1 kayıtları için güncel protokolle taze yürütme gerekir. Her okuyucu her gereksinim için işlevsel soru ve somut plan kanıtı sunar. İlk iki okuyucu senaryo sonuçlarını `test_cases.expected` olmadan türetir; üçüncüsü tam belirtimi inceler. Paketler gerekli referans içeriğini ve sözleşmeleri içerir. Ayrıştırılmış gerçek yanıtlar hash'e bağlanır; insan teyidi zorunlu kalır ve sağlayıcı kimlik doğrulaması yerine geçmez. Public handoff şeması 3.0, üç okuyucu, iki temiz tur ve değişmez ayrı ZIP koşulları korunur. Danışman soruları gerçek `depends_on` önkoşulları tanımlayabilir; `blocked_by`/`unlocks` alanlarını gösterir.
+Güncel protocol 3.4 bir tam bağımsız kör okuyucu kullanır: tüm işlevsel sorular, bağımsız türetilmiş tüm senaryo sonuçları, gerçek PNG/işaret uyumu ve tam kod içermeyen plan zorunludur. Düzenlenmiş 3.3 sonuçları kendi rol/sayı/teyit bağlarını korur; 3.0/3.1/3.2 tarihsel salt okuma olarak kalır. Public şema 3.0, gerçek onaylar, tam kaynaklar ve değişmez ayrı ZIP koşulları korunur. Danışman soruları gerçek depends_on önkoşulları tanımlayabilir; blocked_by/unlocks alanlarını gösterir.
 
 ## İşleyiş
 `scripts/bv2.py` yolunu yüklenen skill'in mutlak konumundan çözün; cwd farklı olabilir.
@@ -64,7 +82,7 @@ Tarihsel özel inceleme protokolü 3.1 kayıtları için güncel protokolle taze
 3. Public `developer_decisions` bağlamı, kısıtları, mimari referansları ve paket içi girdileri tamam ABAP_DEVELOPER/IMPLEMENTATION kararlarıdır. İş açığı kapıyı aşmak için bu listeye atanamaz. Teslimde teknik karar varsa READY_FOR_DEVELOPER_DECISIONS denir; READY_FOR_CODING denmez.
 4. `check-plan` değişen kontrol birimlerini ve bağımlılık hash'lerini hesaplar; `check-record` gerçek bağlı sonucu saklar. Yalnız geçmiş geçerli/değişmeyen birim tekrar kullanılır. Pahalı son okuyuculardan önce ara değişiklikleri biriktirin. Cache teslim onayı veya yeni model yürütmesi değildir.
 5. Sorumluluk sınırları, mimari kısıtlar, fonksiyonel zincirler, baseline ve referansları tamamlayın. Her dosya/metin/liste/pointer ZIP içinde bulunmalıdır. Her dosya adı onaylı anlamlı kısa adla başlar. Otoriteyi manifest rolleri belirler; sabit fsts/fs-ts dosya adı üretilmez.
-6. `release-approve`, son `eval-request`/`eval-record` ve `confirm-reviews` gerçek güncel snapshot onayını ve beş katmanlı incelemeyi korur. İki temiz son tur gerekir. Sahte yürütme, otomatik iş varsayılanı veya SAP değişikliği yoktur.
+6. `release-approve`, son `eval-request`/`eval-record` ve `confirm-reviews` gerçek güncel snapshot onayını ve beş katmanlı incelemeyi korur. Varsayılan bir temiz son tur gerekir. Sahte yürütme, otomatik iş varsayılanı veya SAP değişikliği yoktur.
 7. `handoff-batch`, manifest dizini içindeki `workspace` ve `assets_root` yollarından oluşan `developments` TOON listesini okur. `--output` ve `--batch-id` kullanılır. Değişen bağlı geliştirmelerin hepsi bulunmalıdır; sözleşme partner sürüm/hash/pointer'ına ve eksiksiz gereken içeriğe bağlıdır. Ayrı ZIP'ler stage edilir, doğrulanır ve tek yeni dizinde topluca yayımlanır; döngü, ortak nesneye çakışan değişiklik veya engelli partnerde final teslim çıkmaz.
 8. `verify`, 3.0 rol manifestini ve salt okunur baseline için eski 2.0 paketini okur. Güncellemeler baseline içeriği ile stable-ID farkı taşır; teslimler üzerine yazılmaz. `feedback` yeni sürümlü regresyon oluşturur.
 
