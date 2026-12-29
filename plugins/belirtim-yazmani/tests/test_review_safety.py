@@ -18,7 +18,10 @@ import delivery as d
 import preflight
 import review_contract as review
 import source_pool as pool
-from fixture_v4 import valid,seal
+from fixture_v4 import valid,seal as fixture_seal
+
+def seal(doc):
+    fixture_seal(doc,protocol='3.3')
 
 
 class ReviewSafetyTests(unittest.TestCase):
@@ -26,7 +29,7 @@ class ReviewSafetyTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root=Path(self.temp.name).resolve()
-        self.doc=valid(self.root)
+        self.doc=valid(self.root,protocol='3.3')
         self.spec,self.control=d.get_state(self.doc)
 
     def test_permutations_cannot_hide_wrong_or_missing_scenario_results(self):
@@ -37,7 +40,7 @@ class ReviewSafetyTests(unittest.TestCase):
                 rnd['readers'][2]['response_sha256']=review.response_sha(rnd['readers'][2])
                 rnd['readers']=[rnd['readers'][index] for index in order]
             self.assertEqual(d.evaluate(correct)['decision'],'DELIVERABLE')
-            for scenario in review.SCENARIO_READERS:
+            for scenario in ('reader-1','reader-2'):
                 for result in ({'TC-01':{'result':'WRONG'}},{}):
                     wrong=copy.deepcopy(correct)
                     for rnd in wrong['delivery']['control']['eval_rounds']:
@@ -70,7 +73,7 @@ class ReviewSafetyTests(unittest.TestCase):
         self.assertEqual(result['status'],'BLOCKED')
         self.assertIn('REVIEW_ORACLE_EXPOSURE',json.dumps(result))
         with self.assertRaisesRegex(b.Invalid,'Preflight blocked'):
-            d.eval_request(self.doc,3,self.root)
+            d.eval_request(self.doc,3,self.root,additional_review={'confirmed':True,'reason':'Synthetic oracle rejection probe','receipt':'SYNTHETIC_ONLY'})
         self.assertEqual(before,self.control['eval_requests'])
         self.assertEqual((self.root/name).read_bytes(),raw)
 
@@ -138,6 +141,6 @@ class ReviewSafetyTests(unittest.TestCase):
         for changed in ([],{**packet,'source_pool':None},{**packet,'references':None},{**packet,'reader_id':{}}):
             with self.assertRaises(b.Invalid):pool.Reader(changed)
         before=copy.deepcopy(self.control['eval_rounds'])
-        with self.assertRaisesRegex(b.Invalid,'three unique'):
+        with self.assertRaisesRegex(b.Invalid,'complete unique'):
             d.record_round(self.doc,{'revision_sha256':d.revision(self.spec),'readers':[]})
         self.assertEqual(self.control['eval_rounds'],before)

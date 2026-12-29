@@ -10,7 +10,7 @@ def png():
     def chunk(t,p): return len(p).to_bytes(4,'big')+t+p+(zlib.crc32(t+p)&0xffffffff).to_bytes(4,'big')
     return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',2,2,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(b'\x00\xff\xff\xff\xff\xff\xff'*2))+chunk(b'IEND',b'')
 
-def valid(root):
+def valid(root, protocol='3.4'):
     image=png();rel='mockup/screens/fixture-talep-screen-01.png';path=Path(root)/rel;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(image)
     content={'sema':'1.0','meta':{'surum':'v1','tarih':'2026-09-30','hazirlayan':'Fixture','durum':'Taslak','musteri':'Fixture'},'turler':['U'],'profil':'standart','bolumler':{'1.1':{'alanlar':{'gel_id':'DEMO-01','baslik':'Fixture talep','sistem':'S/4HANA Cloud Public Edition'}}},'surum_gecmisi':[],'onaylar':[]}
     doc=b.wrap(content,'DEMO-01','fixture-talep','Fixture talep','1.0.0');d.release_init(doc)
@@ -43,15 +43,16 @@ def valid(root):
     }
     doc['delivery']['spec']=spec;control=doc['delivery']['control'];control['decisions_gaps']=[]
     control['assets']=[{'path':rel,'sha256':b.digest(image)}]
-    seal(doc)
+    seal(doc,protocol)
     return doc
 
-def seal(doc):
+def seal(doc,protocol='3.4'):
     import source_pool
+    import review_policy
     spec,control=d.get_state(doc);control['eval_rounds']=[];control['eval_requests']=[]
-    control.update(approved_spec_sha256=d.revision(spec),approval_receipt='SYNTHETIC_FIXTURE_ONLY',approved_defaults_sha256=d.defaults_sha(spec),defaults_approval_receipt='SYNTHETIC_FIXTURE_ONLY',review_execution_confirmed=True,review_confirmation_receipt='SYNTHETIC_FIXTURE_ONLY',review_confirmation_protocol=source_pool.PROTOCOL)
-    for n in [1,2]:
-        packets=d._issue_review_packets(doc,n,{'assets':[],'references':[],'input_sha256':'SYNTHETIC_FIXTURE_ONLY'});readers=[]
+    control.update(approved_spec_sha256=d.revision(spec),approval_receipt='SYNTHETIC_FIXTURE_ONLY',approved_defaults_sha256=d.defaults_sha(spec),defaults_approval_receipt='SYNTHETIC_FIXTURE_ONLY',review_execution_confirmed=False)
+    for n in range(1,review_policy.policy(protocol)['clean_rounds']+1):
+        packets=d._issue_review_packets(doc,n,{'assets':[],'references':[],'input_sha256':'SYNTHETIC_FIXTURE_ONLY'},protocol=protocol);readers=[]
         for i,packet in enumerate(packets):
             reader={'reader_id':packet['reader_id'],'context_id':packet['context_id'],'request_sha256':packet['request_sha256'],'isolated':True,'saw_other_results':False,'status':'COMPLETED',
               'covered_requirements':[x['id'] for x in spec['requirements']],
@@ -65,3 +66,4 @@ def seal(doc):
             reader['response_sha256']=review_contract.response_sha(reader)
             readers.append(reader)
         d.record_round(doc,{'revision_sha256':d.revision(spec),'readers':readers,'new_open_count':0})
+    d.confirm_reviews(doc,'SYNTHETIC_FIXTURE_ONLY_NOT_ACTUAL_REVIEW')

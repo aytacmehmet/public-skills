@@ -111,8 +111,8 @@ class WorkProfileTests(unittest.TestCase):
         self.assertEqual([row['limits']['preparation_attempts'] for row in catalog['profiles']], [0, 1, 2, 4, 6])
         self.assertEqual([row['limits']['concurrent_children'] for row in catalog['profiles']], [1, 1, 2, 3, 3])
         for row in catalog['profiles']:
-            self.assertEqual(row['quality']['full_readers_per_round'], 3)
-            self.assertEqual(row['quality']['consecutive_clean_rounds'], 2)
+            self.assertEqual(row['quality']['full_readers_per_round'], 1)
+            self.assertEqual(row['quality']['consecutive_clean_rounds'], 1)
             self.assertFalse(row['quality']['nested_children_allowed'])
             self.assertFalse(row['model_suggestions']['codex']['applied'])
         catalog['profiles'][0]['limits']['review_attempts'] = 0

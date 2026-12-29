@@ -42,7 +42,7 @@ class SourcePoolTests(unittest.TestCase):
         return {'assets': [], 'references': refs, 'source_pool': sources,
                 'input_sha256': 'a' * 64}
 
-    def test_86_bindings_three_packets_decode_once_and_correct_values(self):
+    def test_86_bindings_one_packet_decode_once_and_correct_values(self):
         with patch.object(b, 'decode_many', wraps=b.decode_many) as decode:
             prepared = self.prepared()
             self.assertEqual(decode.call_count, 1)
@@ -56,9 +56,9 @@ class SourcePoolTests(unittest.TestCase):
             for i, row in enumerate(self.refs):
                 self.assertEqual(reader.resolve(row['id']), [i, 'value-' + str(i)])
             self.assertEqual(json.dumps(packet).count(self.content['source_marker']), 1)
-        self.assertEqual(sum(json.dumps(p).count(self.content['source_marker']) for p in packets), 3)
+        self.assertEqual(sum(json.dumps(p).count(self.content['source_marker']) for p in packets), 1)
         packets[0]['source_pool']['sources'][0]['content']['tables'][0]['values'][0] = -1
-        self.assertEqual(packets[1]['source_pool']['sources'][0]['content']['tables'][0]['values'][0], 0)
+        self.assertEqual(prepared['source_pool']['sources'][0]['content']['tables'][0]['values'][0], 0)
 
     def test_multiple_files_aliases_full_document_and_text(self):
         other = b.encode({'other': ['second document']}).encode()
@@ -111,16 +111,16 @@ class SourcePoolTests(unittest.TestCase):
             result = preflight.inspect(self.doc, self.root)
             self.assertEqual(result['status'], 'PASS')
             self.assertEqual(decode.call_count, 1)
-        packets = d.eval_request(self.doc, 3, self.root)
+        packets = d.eval_request(self.doc, 2, self.root,additional_review={'confirmed':True,'reason':'Synthetic source-pool output probe','receipt':'SYNTHETIC_ONLY'})
         target = self.root / 'saved'
         pool.save_packets(packets, target, self.control)
         for packet in packets:
-            loaded = b.load(target / ('3-' + packet['reader_id'] + '.toon'))
+            loaded = b.load(target / (str(packet['round']) + '-' + packet['reader_id'] + '.toon'))
             reader = pool.Reader(loaded)
             self.assertEqual(reader.resolve('REF-DATA-85'), [85, 'value-85'])
             self.assertTrue('expected' not in loaded['spec']['test_cases'][0] if packet['scenario_reader']
                             else 'expected' in loaded['spec']['test_cases'][0])
-        self.assertEqual(len(list(target.iterdir())), 3)
+        self.assertEqual(len(list(target.iterdir())), 1)
 
     def test_legacy_read_only_and_old_review_credit_rejected(self):
         legacy = {'protocol': '3.1', 'references': [{**self.refs[0], 'content': self.content}]}
@@ -141,7 +141,7 @@ class SourcePoolTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('BYW_REFERENCE_SOURCE') and os.environ.get('BYW_REFERENCE_WORKSPACE'),
                          'Real source fixture requires explicit read-only external inputs')
-    def test_real_86_pointer_source_three_saved_packets(self):
+    def test_real_86_pointer_source_one_saved_packet(self):
         source = Path(os.environ['BYW_REFERENCE_SOURCE'])
         workspace = Path(os.environ['BYW_REFERENCE_WORKSPACE'])
         original = source.read_bytes()
@@ -159,10 +159,10 @@ class SourcePoolTests(unittest.TestCase):
             self.assertEqual(len(decode.call_args.args[0]), 1)
         prepared = {'assets': [], 'references': refs, 'source_pool': sources, 'input_sha256': 'a' * 64}
         packets = d._issue_review_packets(self.doc, 3, prepared)
-        target = self.root / 'real-source-three-packets'
+        target = self.root / 'real-source-one-packet'
         pool.save_packets(packets, target)
         for packet in packets:
-            loaded = b.load(target / ('3-' + packet['reader_id'] + '.toon'))
+            loaded = b.load(target / (str(packet['round']) + '-' + packet['reader_id'] + '.toon'))
             self.assertEqual(len(loaded['source_pool']['sources']), 1)
             reader = pool.Reader(loaded)
             for ref in actual:

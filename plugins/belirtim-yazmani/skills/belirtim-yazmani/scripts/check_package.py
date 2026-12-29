@@ -12,17 +12,20 @@ SKILL = ROOT / 'skills/belirtim-yazmani'
 def main():
     identities = [json.loads((ROOT / p).read_text(encoding='utf-8')) for p in
                   ('metadata/agent-plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json')]
-    assert all(x['name'] == 'belirtim-yazmani' and x['version'] == '3.3.0' for x in identities)
-    assert not (ROOT/'plugin.json').exists(), 'Native Codex 0.160 hooks require the legacy manifest format'
+    version=identities[0]['version']
+    assert re.fullmatch(r'\d+\.\d+\.\d+',version)
+    assert all(x['name'] == 'belirtim-yazmani' and x['version'] == version for x in identities)
     manifest = json.loads((ROOT / 'PACKAGE-MANIFEST.json').read_text(encoding='utf-8'))
-    assert manifest['version'] == identities[0]['version']
+    assert manifest['version'] == version
     files = {p.relative_to(ROOT).as_posix():p for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc' and p.name != 'PACKAGE-MANIFEST.json'}
     assert set(files) == set(manifest['files']), 'Unlisted or missing package file'
     for name,path in files.items():
         expected = manifest['files'][name]
         data = path.read_bytes()
         assert len(data) == expected['bytes'] and hashlib.sha256(data).hexdigest() == expected['sha256'],name
+    assert not (ROOT/'plugin.json').exists(), 'Native Codex 0.160 hooks require the legacy manifest format'
     text = (SKILL / 'SKILL.md').read_text(encoding='utf-8')
+    assert re.search(r'^  version: "'+re.escape(version)+r'"$',text,re.M)
     rules = re.findall(r'^- \*\*(R-BYW-\d{2})\*\* ', text, re.M)
     assert rules == [f'R-BYW-{number:02d}' for number in range(1, 23)]
     for path in ('references/workflow.md', 'references/format.md', 'references/eval.md',
@@ -32,7 +35,11 @@ def main():
     assert (ROOT / 'scripts/delivery.py').is_file()
     assert (ROOT / 'scripts/preflight.py').is_file()
     assert (ROOT / 'scripts/review_contract.py').is_file()
+    assert (ROOT / 'scripts/review_policy.py').is_file()
     assert (ROOT / 'scripts/check.py').is_file()
+    for path in ('scripts/preparation_log.py', 'scripts/reference.mjs', 'assets/delivery-reference-key.json'):
+        assert (ROOT / path).is_file(), f'Missing delivery reference component: {path}'
+    assert set(json.loads((ROOT / 'assets/delivery-reference-key.json').read_text(encoding='utf-8'))) == {'kid', 'publicKey'}
     assert len((SKILL / 'SKILL.md').read_bytes()) < 8000, 'Keep the complete entrypoint below its attachment budget'
     for path in ('scripts/work_profiles.py', 'scripts/profile_runtime.py',
                  'scripts/profile_hooks.py', 'scripts/workspace_lock.py',

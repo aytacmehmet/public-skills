@@ -8,7 +8,7 @@ from fixture_v4 import valid,seal,png
 
 class ReleaseTests(unittest.TestCase):
     def setUp(self):
-        self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name);self.doc=valid(self.root)
+        self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name);self.doc=valid(self.root,protocol='3.3')
         self.spec,self.control=d.get_state(self.doc)
     def tearDown(self): self.temp.cleanup()
     def codes(self): return {x['code'] for x in d.evaluate(self.doc)['issues']}

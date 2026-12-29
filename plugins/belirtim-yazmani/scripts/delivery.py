@@ -153,9 +153,14 @@ def _shape_and_profile_v2(spec):
 
 def shape_and_profile(spec):
     if spec.get('schemaVersion')!='3.0': return _shape_and_profile_v2(spec)
-    import handoff3 as h
     errors=schema_errors(spec)
     if errors: return errors
+    return _profile_after_schema(spec)
+
+def _profile_after_schema(spec):
+    # Reuse only the successful schema result in this same read-only call.
+    if spec.get('schemaVersion')!='3.0': return _shape_and_profile_v2(spec)
+    import handoff3 as h
     return _shape_and_profile_v2(h.core_spec(spec))+privacy({k:spec[k] for k in h.EXTRAS})+h.profile(spec)
 
 def get_state(doc):
@@ -201,14 +206,23 @@ def context_packet(spec,collections):
 def defaults_sha(spec): return b.digest(b.canonical(spec['functional_defaults']))
 
 def eval_gate(spec,control):
+    import review_policy
     errors=[]; round_reports=[]; rounds=control.get('eval_rounds',[])
     expected_cases={r['id']:r['expected'] for r in spec.get('test_cases',[])}
     requirements={r['id'] for r in spec.get('requirements',[])}
     visual_expected={(r['media_ref'],r['ui_element_ref']) for r in spec.get('ui_callouts',[])}
     context_ids=set(); packet_hashes=set()
-    requests={x.get('context_id'):x for x in control.get('eval_requests',[]) if x.get('revision_sha256')==revision(spec)}
+    spec_sha=revision(spec)
+    issued=[x for x in control.get('eval_requests',[]) if x.get('revision_sha256')==spec_sha]
+    requests={x.get('context_id'):x for x in issued}
+    active_protocol=review_policy.active_protocol(control)
+    clean_count=review_policy.policy(active_protocol)['clean_rounds']
     for rn,r in enumerate(rounds):
         current=[];readers=r.get('readers',[])
+        protocol=review_policy.round_protocol(r,issued)
+        selected=review_policy.policy(protocol or review_policy.CURRENT_PROTOCOL)
+        if protocol is None:
+            current.append(issue('F2_POLICY_BINDING','/eval_rounds/'+str(rn),'Review policy must match issued packet identities'))
         import review_contract
         if not isinstance(readers,list):
             current.append(issue('F2_RESPONSE_SHAPE','/eval_rounds/'+str(rn),'Readers must be an array'));readers=[]
@@ -218,8 +232,8 @@ def eval_gate(spec,control):
             current+=problems
             if not problems:valid_readers.append(reader)
         readers=valid_readers
-        if r.get('revision_sha256')!=revision(spec): current.append(issue('F5_STALE_ROUND','/eval_rounds/'+str(rn),'Round is for another revision'))
-        if len(readers)!=3 or {x.get('reader_id') for x in readers}!=set(review_contract.READER_ROLES): current.append(issue('F2_READERS','/eval_rounds/'+str(rn),'Exactly the three issued independent reader roles are required'))
+        if r.get('revision_sha256')!=spec_sha: current.append(issue('F5_STALE_ROUND','/eval_rounds/'+str(rn),'Round is for another revision'))
+        if len(readers)!=len(selected['roles']) or {x.get('reader_id') for x in readers}!=set(selected['roles']): current.append(issue('F2_READERS','/eval_rounds/'+str(rn),'The complete issued independent reader roles are required'))
         for i,reader in enumerate(readers):
             ptr=f'/eval_rounds/{rn}/readers/{i}'
             cid=reader.get('context_id');ph=reader.get('request_sha256')
@@ -237,20 +251,19 @@ def eval_gate(spec,control):
             import review_contract
             current+=review_contract.findings(spec,reader,ptr)
             if request.get('reader_id')!=reader.get('reader_id'): current.append(issue('F2_REQUEST_BINDING',ptr,'Reader identity differs from issued packet'))
-            if request.get('protocol')!=source_pool.PROTOCOL or not review_contract.valid_sha(request.get('source_pool_sha256')):
-                current.append(issue('F2_PROTOCOL',ptr,'Reissue legacy review packets with current pooled-source bindings'))
-            if request.get('review_role')!=review_contract.READER_ROLES.get(reader.get('reader_id')) or not review_contract.valid_sha(request.get('blindness_sha256')):
+            if request.get('protocol')!=protocol or protocol not in review_policy.POLICIES or not review_contract.valid_sha(request.get('source_pool_sha256')):
+                current.append(issue('F2_PROTOCOL',ptr,'Supported issued pooled-source bindings are required'))
+            if request.get('review_role')!=selected['roles'].get(reader.get('reader_id')) or not review_contract.valid_sha(request.get('blindness_sha256')):
                 current.append(issue('F2_BLINDNESS_BINDING',ptr,'Fresh role-bound oracle admission is required'))
             if 'work_profile' in control or control.get('work_profile_required'):
                 try:validate_work_reader({'delivery':{'spec':spec,'control':control}},reader,request)
                 except b.Invalid as error:current.append(issue('F2_WORK_DISPATCH',ptr,str(error)))
             if not re.fullmatch('[a-f0-9]{64}',reader.get('response_sha256','')) or not reader.get('execution_evidence'): current.append(issue('F2_EXECUTION',ptr,'Recorded execution evidence and response hash required'))
-        scenario={reader['reader_id']:reader for reader in readers if reader['reader_id'] in review_contract.SCENARIO_READERS}
-        if len(scenario)==2:
-            left=scenario['reader-1'].get('expected_results',{});right=scenario['reader-2'].get('expected_results',{})
-            if set(left)!=set(expected_cases) or set(right)!=set(expected_cases) or b.canonical(left)!=b.canonical(right) or b.canonical(left)!=b.canonical(expected_cases): current.append(issue('F3_DISAGREEMENT','/eval_rounds/'+str(rn),'Independent scenario results differ/incomplete'))
+        scenario={reader['reader_id']:reader for reader in readers if reader['reader_id'] in selected['scenario_readers']}
+        if set(scenario)==set(selected['scenario_readers']):
+            if any(set(row.get('expected_results',{}))!=set(expected_cases) or b.canonical(row['expected_results'])!=b.canonical(expected_cases) for row in scenario.values()): current.append(issue('F3_DISAGREEMENT','/eval_rounds/'+str(rn),'Independent scenario results differ/incomplete'))
         else:
-            current.append(issue('F3_DISAGREEMENT','/eval_rounds/'+str(rn),'Both issued scenario readers must return complete results'))
+            current.append(issue('F3_DISAGREEMENT','/eval_rounds/'+str(rn),'Every issued scenario reader must return complete results'))
         pairs=set()
         for reader in readers:
             for visual in reader.get('visual_matches',[]):
@@ -265,10 +278,14 @@ def eval_gate(spec,control):
                 except (b.Invalid,KeyError,IndexError,TypeError): current.append(issue('F5_PLAN_DECISION','/eval_rounds/'+str(rn),'Plan introduced an unanswered decision'))
         if r.get('new_open_count')!=0: current.append(issue('F5_NEW_OPEN','/eval_rounds/'+str(rn),'New open points found'))
         round_reports.append({'round':rn+1,'reader_count':len(readers),'new_open_count':r.get('new_open_count'),'status':'PASS' if not current else 'FAIL'})
-        if rn>=len(rounds)-2: errors+=current
-    if len(rounds)<2 or any(x['status']!='PASS' for x in round_reports[-2:]): errors.append(issue('F5_TWO_CLEAN','/eval_rounds','Two consecutive clean rounds required'))
-    if control.get('review_execution_confirmed') is not True or not control.get('review_confirmation_receipt') or control.get('review_confirmation_protocol')!=source_pool.PROTOCOL:
-        errors.append(issue('F2_EXECUTION_CONFIRMATION','/control','Owner must confirm real current-protocol independent execution; fixtures are not model eval'))
+        if rn>=len(rounds)-clean_count: errors+=current
+    recent=rounds[-clean_count:]
+    if len(rounds)<clean_count or any(x['status']!='PASS' for x in round_reports[-clean_count:]) or any(review_policy.round_protocol(row,issued)!=active_protocol for row in recent):
+        errors.append(issue('F5_CLEAN_REVIEW' if clean_count==1 else 'F5_TWO_CLEAN','/eval_rounds','A clean current-snapshot round is required' if clean_count==1 else 'Retained protocol requires two consecutive clean rounds'))
+    if any(row.get('round',0)>len(rounds) for row in issued):
+        errors.append(issue('F2_PENDING_REVIEW','/eval_requests','Complete or recover the already issued review; do not duplicate it'))
+    if control.get('review_execution_confirmed') is not True or not control.get('review_confirmation_receipt') or control.get('review_confirmation_protocol')!=active_protocol or (active_protocol==review_policy.CURRENT_PROTOCOL and control.get('review_confirmation_sha256')!=review_policy.confirmation_sha(spec,control)):
+        errors.append(issue('F2_EXECUTION_CONFIRMATION','/control','Owner must confirm the actual complete bound review; fixtures are not model eval'))
     return errors,round_reports
 
 def evaluate(doc):
@@ -280,7 +297,7 @@ def evaluate(doc):
           'spec_sha256':revision(spec),'issues':schema_issues,'open_counts':{'invalid_profile':len(schema_issues)},
           'layers':[{'layer':1,'status':'FAIL'}]+[{'layer':n,'status':'NOT_RUN'} for n in range(2,6)],
           'rounds':[],'eval_round_count':0,'confidence_limit':'Invalid data has not been evaluated'}
-    errors=shape_and_profile(spec);counts={}
+    errors=_profile_after_schema(spec);counts={}
     import work_profiles
     try:work_profiles.assert_release(doc)
     except b.Invalid as error:errors.append(issue('WORK_PROFILE_GATE','/control/work_profile',str(error)))
@@ -312,9 +329,7 @@ def evaluate(doc):
         elif baseline['meta']['development_id']!=spec['meta']['development_id']: errors.append(issue('E1_FOREIGN_BASELINE','/baseline','Other development needs a separate handoff'))
         if spec['baseline']['kind']=='FINAL_HANDOFF' and (control.get('baseline_system_state')!='ABSENT_VERIFIED' or control.get('baseline_final_approved') is not True): errors.append(issue('E3_ABSENCE','/baseline','System absence and final-reference approval must be confirmed'))
         if spec['baseline']['kind']=='SYSTEM' and control.get('baseline_system_state')!='PRESENT_VERIFIED': errors.append(issue('E3_PRESENCE','/baseline','System snapshot not verified'))
-    if not schema_errors(spec):
-        eval_errors,rounds=eval_gate(spec,control)
-    else: eval_errors,rounds=[issue('F0_SCHEMA','/spec','Fix data before evaluation')],[]
+    eval_errors,rounds=eval_gate(spec,control)
     layers=[{'layer':1,'status':'PASS' if not errors else 'FAIL'},
             {'layer':2,'status':'FAIL' if any(x['code'].startswith('F2') for x in eval_errors) else 'PASS'},
             {'layer':3,'status':'FAIL' if any(x['code'].startswith('F3') for x in eval_errors) else 'PASS'},
@@ -326,10 +341,11 @@ def evaluate(doc):
     technical=sum(x['status']=='OPEN' for x in spec.get('developer_decisions',[]))
     return {'decision':'DELIVERABLE' if not errors else 'BLOCKED','coding_readiness':'BLOCKED' if errors else 'READY_FOR_DEVELOPER_DECISIONS' if technical else 'READY_FOR_CODING',
             'technical_open_count':technical,'spec_sha256':revision(spec),'issues':errors,'open_counts':counts,'layers':layers,'rounds':rounds,'eval_round_count':len(rounds),
+            'review_requirements':__import__('review_policy').requirements(control),
             'confidence_limit':'Deterministic checks and supplied review records increase confidence; they do not prove absolute semantic completeness or SAP runtime.'}
 
 def neutral_report(report):
-    return {k:report[k] for k in ['decision','coding_readiness','technical_open_count','spec_sha256','open_counts','layers','rounds','eval_round_count','confidence_limit']}
+    return {k:report[k] for k in ['decision','coding_readiness','technical_open_count','spec_sha256','open_counts','layers','rounds','eval_round_count','review_requirements','confidence_limit']}
 
 def release_init(doc):
     if doc.get('delivery') is not None: raise b.Invalid('Delivery state exists; edit the existing TOON workspace')
@@ -349,20 +365,23 @@ def release_init(doc):
     control.update(baseline_system_state='UNKNOWN',baseline_final_approved=False,round_limit=4)
     doc['delivery']={'spec':spec,'control':control}
 
-def _issue_review_packets(doc,round_number,prepared):
+def _issue_review_packets(doc,round_number,prepared,protocol=source_pool.PROTOCOL):
     # Pure packet assembly is also used by explicitly synthetic test fixtures.
     import review_contract as review
+    import review_policy
+    selected=review_policy.policy(protocol)
     spec,control=get_state(doc);packets=[]
     blindness=review.blind_binding(spec,prepared)
     pooled=prepared.get('source_pool',{'version':source_pool.POOL_VERSION,'sources':[]})
     pool_sha=source_pool.value_sha(pooled)
     pngs=[row for row in prepared['assets'] if row['path'] in {m['path'] for m in spec['media']}]
-    for i in range(3):
-        packet={'protocol':source_pool.PROTOCOL,'revision_sha256':revision(spec),'round':round_number,
-          'reader_id':'reader-'+str(i+1),'context_id':str(uuid.uuid4()),
-          'review_role':review.READER_ROLES['reader-'+str(i+1)],'blindness_sha256':blindness,
-          'instructions':'Use a fresh isolated context. Inspect functional requirements, approved defaults, packaged references and actual PNGs. Return one functional question per requirement with requirement_ref, its statement pointer and observed answer. The first two readers derive every test result from functional rules and inputs; expected test answers are withheld. The third reader checks the complete specification. Cover actual PNG callouts. Provide concrete plan decisions pointing to objects, architecture constraints, dependencies and each delegated technical decision that exists. Report every contradiction, missing business answer and missing reference. Do not fabricate execution evidence, choose tools or change the functional contract.',
-          'scenario_reader':i<2,'authoritative':False,'spec':review.review_spec(spec,i<2),
+    for i,(reader_id,role) in enumerate(selected['roles'].items()):
+        scenario=reader_id in selected['scenario_readers']
+        packet={'protocol':protocol,'revision_sha256':revision(spec),'round':round_number,
+          'reader_id':reader_id,'context_id':str(uuid.uuid4()),
+          'review_role':role,'blindness_sha256':blindness,
+          'instructions':'Use a fresh isolated context. Inspect the complete functional requirements, approved defaults, packaged references and actual PNGs. Return one functional question per requirement with requirement_ref, its statement pointer and observed answer. Independently derive every test result from functional rules and inputs when scenario_reader is true; expected answers are withheld. Inspect every actual PNG/callout and simulate a code-free architecture/work plan. Provide concrete plan decisions pointing to objects, architecture constraints, dependencies and each delegated technical decision that exists. Report every contradiction, missing business answer and missing reference. Do not fabricate execution evidence, choose tools or change the functional contract.',
+          'scenario_reader':scenario,'authoritative':False,'spec':review.review_spec(spec,scenario),
           'png_files':[{'path':x['source_path'],'sha256':x['sha256']} for x in pngs],
           'references':copy.deepcopy(prepared['references']),
           'source_pool':copy.deepcopy(pooled),
@@ -386,43 +405,94 @@ def _issue_review_packets(doc,round_number,prepared):
         packet['source_pool_sha256']=pool_sha
         packet['request_sha256']=source_pool.value_sha(packet);packets.append(packet)
     source_pool.check_volume(packets,control)
-    control['eval_requests'] += [{'protocol':source_pool.PROTOCOL,'revision_sha256':revision(spec),'round':round_number,
+    control['eval_requests'] += [{'protocol':protocol,'revision_sha256':revision(spec),'round':round_number,
       'reader_id':x['reader_id'],'context_id':x['context_id'],'request_sha256':x['request_sha256'],
        'input_sha256':x['input_sha256'],'source_pool_sha256':x['source_pool_sha256'],
        'review_role':x['review_role'],'blindness_sha256':x['blindness_sha256'],
        **({'task_id':x['work_task']['task_id']} if 'work_task' in x else {})} for x in packets]
     return packets
 
-def eval_request(doc,round_number,assets_root=None):
+def eval_request(doc,round_number,assets_root=None,additional_review=None):
     import preflight
     import profile_runtime
     spec,control=get_state(doc)
-    profile_runtime.physical_admit(doc,'review',assets_root)
-    if shape_and_profile(spec):raise b.Invalid('Complete deterministic profile before reader evaluation')
+    import review_policy
+    additional=review_policy.additional_authority(additional_review)
     if round_number!=len(control['eval_rounds'])+1 or round_number>control.get('round_limit',4):
         raise b.Invalid('Round sequence/limit reached; resolve with owner before continuing')
+    pending=[row for row in control.get('eval_requests',[]) if row.get('revision_sha256')==revision(spec) and row.get('round')==round_number]
+    if pending:
+        # A real failed managed execution may retry the same logical task. Merely
+        # issuing or waiting for an answer is never a reason to create another.
+        profile=control.get('work_profile',{})
+        task='review:'+str(round_number)+':reader-1'
+        attempts=[row for row in profile.get('attempts',[]) if row.get('task_id')==task]
+        if not (all(row.get('protocol')==source_pool.PROTOCOL for row in pending)
+                and attempts and attempts[-1].get('status') in ('FAIL','UNKNOWN','CANCELLED')
+                and attempts[-1].get('input_sha256')==pending[-1].get('request_sha256')):
+            raise b.Invalid('REVIEW_ALREADY_ISSUED: preserve and complete the existing request; do not reissue waiting readers')
+    gate_errors,_=eval_gate(spec,control)
+    if not additional and not [row for row in gate_errors if row['code']!='F2_EXECUTION_CONFIRMATION']:
+        raise b.Invalid('REVIEW_ALREADY_CLEAN: reuse the passed snapshot and obtain genuine confirmation; an additional review needs a stated reason')
+    profile_runtime.physical_admit(doc,'review',assets_root)
+    if shape_and_profile(spec):raise b.Invalid('Complete deterministic profile before reader evaluation')
     prepared=preflight.inspect(doc,assets_root)
     if prepared['status']!='PASS':
         raise b.Invalid('Preflight blocked: '+json.dumps(prepared['issues'],ensure_ascii=False))
-    return _issue_review_packets(doc,round_number,prepared)
+    packets=_issue_review_packets(doc,round_number,prepared)
+    if control.get('review_confirmation_receipt'):
+        control.setdefault('review_confirmation_history',[]).append({key:copy.deepcopy(control.get(key)) for key in
+            ('review_execution_confirmed','review_confirmation_receipt','review_confirmation_protocol','review_confirmation_sha256')})
+    control['review_execution_confirmed']=False
+    if additional:
+        control.setdefault('additional_review_history',[]).append({'round':round_number,'spec_sha256':revision(spec),**copy.deepcopy(additional_review)})
+    return packets
 
 def record_round(doc,record):
     import review_contract
+    import review_policy
     spec,control=get_state(doc)
+    if not isinstance(record,dict) or not isinstance(record.get('readers'),list):
+        raise b.Invalid('Review record must contain an array of complete issued reader roles')
+    record=copy.deepcopy(record)
+    for index,reader in enumerate(record['readers']):
+        if not isinstance(reader,dict):raise b.Invalid('Review reply must be an object')
+        reader['response_sha256']=review_contract.response_sha(reader)
+        if review_contract.shape_errors(reader,'/readers/'+str(index)):
+            raise b.Invalid('Review reply has malformed evidence fields')
+    protocol=review_policy.round_protocol(record,control.get('eval_requests',[]))
+    if protocol is None:raise b.Invalid('Round needs the complete unique issued reader roles and supported policy')
+    record['protocol']=protocol
+    selected=review_policy.policy(protocol)
+    if len(record['readers'])!=len(selected['roles']) or {row['reader_id'] for row in record['readers']}!=set(selected['roles']):
+        raise b.Invalid('Round needs the complete unique issued reader roles')
+    if control['eval_rounds'] and b.canonical(record)==b.canonical(control['eval_rounds'][-1]):
+        return {'status':'REUSED','scope':'Identical already recorded review; no new round or attempt'}
     if record.get('revision_sha256')!=revision(spec): raise b.Invalid('Review does not match current snapshot')
     expected={r['context_id']:r for r in control['eval_requests'] if r['round']==len(control['eval_rounds'])+1 and r['revision_sha256']==revision(spec)}
     for reader in record.get('readers',[]):
         if reader.get('context_id') not in expected or reader.get('request_sha256')!=expected[reader['context_id']]['request_sha256']: raise b.Invalid('Review is not bound to an issued independent packet')
         request=expected[reader['context_id']]
-        if request.get('protocol')!=source_pool.PROTOCOL or not review_contract.valid_sha(request.get('source_pool_sha256')):
-            raise b.Invalid('Legacy review records are read-only; issue fresh pooled-source packets')
-        if request.get('reader_id')!=reader.get('reader_id') or request.get('review_role')!=review_contract.READER_ROLES.get(reader.get('reader_id')) or not review_contract.valid_sha(request.get('blindness_sha256')):
+        if request.get('protocol')!=protocol or not review_contract.valid_sha(request.get('source_pool_sha256')):
+            raise b.Invalid('Unsupported or mismatched issued pooled-source review')
+        if request.get('reader_id')!=reader.get('reader_id') or request.get('review_role')!=selected['roles'].get(reader.get('reader_id')) or not review_contract.valid_sha(request.get('blindness_sha256')):
             raise b.Invalid('Review does not match a current role/oracle admission binding')
         reader['response_sha256']=review_contract.response_sha(reader)
         validate_work_reader(doc,reader,expected[reader['context_id']])
-    if len(record.get('readers',[]))!=3 or {row['reader_id'] for row in record['readers']}!=set(review_contract.READER_ROLES):
-        raise b.Invalid('Round needs the three unique issued reader roles')
     control['eval_rounds'].append(record)
+
+
+def confirm_reviews(doc,receipt):
+    """Caller-confirmed actual completed results, bound to this exact review."""
+    import review_policy
+    spec,control=get_state(doc)
+    if not isinstance(receipt,str) or not receipt.strip():raise b.Invalid('Genuine review confirmation receipt required')
+    errors,_=eval_gate(spec,control)
+    if any(row['code']!='F2_EXECUTION_CONFIRMATION' for row in errors):
+        raise b.Invalid('Complete a clean issued review before confirming its actual results')
+    control.update(review_execution_confirmed=True,review_confirmation_receipt=receipt,
+        review_confirmation_protocol=review_policy.active_protocol(control),
+        review_confirmation_sha256=review_policy.confirmation_sha(spec,control))
 
 
 def validate_work_reader(doc,reader,request):
@@ -451,10 +521,12 @@ def validate_work_reader(doc,reader,request):
 
 def feedback(doc,text,category):
     spec,control=get_state(doc)
+    import handoff3 as h
+    h.archive_reviews(control)
     control['feedback_version']=spec['meta']['handoff_version']
     control['feedback'].append({'id':'REG-'+str(len(control['feedback'])+1),'category':category,'defect':text,'status':'OPEN'})
     control['open_questions'].append({'id':control['feedback'][-1]['id'],'status':'OPEN','question':text})
-    control['approved_spec_sha256']=None;control['approval_receipt']=None;control['eval_rounds']=[]
+    control['approved_spec_sha256']=None;control['approval_receipt']=None;control['eval_rounds']=[];control['eval_requests']=[];control['review_execution_confirmed']=False
 
 def clean_png(data):
     if not data.startswith(b'\x89PNG\r\n\x1a\n'): raise b.Invalid('Not PNG')
@@ -676,7 +748,8 @@ def _verify_v2(path,expected_name=None):
         objects=json.loads(b.codec('decode',z.read('objects/object-list.toon').decode()))
         if objects!={'objects':spec['objects']}: raise b.Invalid('Object-list projection mismatch')
         report=json.loads(b.codec('decode',z.read('fsts/readiness-report.toon').decode()))
-        if report['decision']!='DELIVERABLE' or report['spec_sha256']!=revision(spec) or any(report['open_counts'].values()) or any(r['status']!='PASS' for r in report['layers']) or len(report['rounds'])<2 or any(r['status']!='PASS' or r['new_open_count']!=0 or r['reader_count']<3 for r in report['rounds'][-2:]): raise b.Invalid('Readiness gates not clean')
+        import review_policy
+        if report['decision']!='DELIVERABLE' or report['spec_sha256']!=revision(spec) or any(report['open_counts'].values()) or any(r['status']!='PASS' for r in report['layers']) or not review_policy.report_clean(report): raise b.Invalid('Readiness gates not clean')
         for media in spec['media']:
             if media['path'] not in names or b.digest(z.read(media['path']))!=media['sha256']: raise b.Invalid('Media binding mismatch')
         if spec['meta']['mode']=='UPDATE':

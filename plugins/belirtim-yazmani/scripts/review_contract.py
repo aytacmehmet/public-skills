@@ -5,9 +5,10 @@ import json
 import re
 from functools import lru_cache
 import bv2 as b
+import review_policy
 
-SCENARIO_READERS = ('reader-1', 'reader-2')
-READER_ROLES = {'reader-1': 'SCENARIO', 'reader-2': 'SCENARIO', 'reader-3': 'FULL_REVIEW'}
+SCENARIO_READERS = review_policy.policy()['scenario_readers']
+READER_ROLES = review_policy.policy()['roles']
 ORACLE_LABEL = re.compile(r'(?im)["\']?(?:expected(?:_results?)?|expected_results)["\']?\s*[:=]')
 
 
@@ -78,12 +79,14 @@ def assert_scenario_packet(packet):
     """Do not allow a self-declared SCENARIO packet to carry an exposed oracle."""
     if not isinstance(packet.get('reader_id'),str):
         raise b.Invalid('Reader identity must be a string')
-    role = READER_ROLES.get(packet.get('reader_id'))
-    if role is None or packet.get('review_role') != role or packet.get('scenario_reader') is not (role == 'SCENARIO'):
+    selected = review_policy.policy(packet.get('protocol'))
+    role = selected['roles'].get(packet.get('reader_id'))
+    scenario = packet.get('reader_id') in selected['scenario_readers']
+    if role is None or packet.get('review_role') != role or packet.get('scenario_reader') is not scenario:
         raise b.Invalid('Reader role differs from issued identity')
     if not valid_sha(packet.get('blindness_sha256')):
         raise b.Invalid('Current packet needs its oracle-admission binding')
-    if role == 'SCENARIO':
+    if scenario:
         case_ids = {row['id'] for row in packet['spec']['test_cases']}
         assert_blind_content(packet['spec'], case_ids, 'spec')
         assert_blind_content(packet.get('source_pool'), case_ids, 'source_pool')

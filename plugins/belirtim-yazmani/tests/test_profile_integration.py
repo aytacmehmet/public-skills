@@ -71,16 +71,17 @@ class ProfileIntegrationTests(unittest.TestCase):
                  attempt_id=attempt['attempt_id'])
         return row
 
-    def test_lite_two_clean_rounds_keep_six_dispatches_and_neutral_package(self):
+    def test_lite_one_clean_round_keeps_one_dispatch_and_neutral_package(self):
         self.select()
-        for n in (1,2):
+        for n in (1,):
             packets=d.eval_request(self.doc,n,self.root)
-            self.assertEqual(w.status(self.doc)['usage']['total_attempts'],3*(n-1))
+            self.assertEqual(w.status(self.doc)['usage']['total_attempts'],n-1)
             answers=[self.complete(packet) for packet in packets]
             d.record_round(self.doc,{'revision_sha256':d.revision(self.doc['delivery']['spec']),
                                     'readers':answers,'new_open_count':0})
+        d.confirm_reviews(self.doc,'SYNTHETIC_COMPLETED_REVIEW_CONFIRMATION')
         self.assertEqual(d.evaluate(self.doc)['decision'],'DELIVERABLE')
-        self.assertEqual(w.status(self.doc)['usage']['review_attempts'],6)
+        self.assertEqual(w.status(self.doc)['usage']['review_attempts'],1)
         result=d.package(self.doc,self.root/'out',self.root,include_excel=False)
         self.assertIn('path',result)
         import zipfile
@@ -141,7 +142,7 @@ class ProfileIntegrationTests(unittest.TestCase):
         answers=[self.complete(packet) for packet in fresh]
         d.record_round(self.doc,{'revision_sha256':d.revision(self.doc['delivery']['spec']),
                                 'readers':answers,'new_open_count':0})
-        self.assertEqual(w.status(self.doc)['usage']['review_attempts'],4)
+        self.assertEqual(w.status(self.doc)['usage']['review_attempts'],2)
         self.assertEqual(w.status(self.doc)['unresolved_attempts'],[])
 
     def test_asset_drift_blocks_review_and_package_without_hook(self):

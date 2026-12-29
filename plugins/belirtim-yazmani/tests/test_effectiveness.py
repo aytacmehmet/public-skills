@@ -16,14 +16,19 @@ import delivery as d
 import handoff3 as h
 import preflight
 import review_contract as review
-from fixture_v4 import valid, seal
+from fixture_v4 import valid, seal as fixture_seal
+
+def seal(doc):
+    fixture_seal(doc,protocol='3.3')
+
+EXTRA={'confirmed':True,'reason':'Synthetic input-closure regression probe','receipt':'SYNTHETIC_ONLY'}
 
 
 class EffectivenessTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        self.doc = valid(self.root)
+        self.doc = valid(self.root,protocol='3.3')
         self.spec, self.control = d.get_state(self.doc)
 
     def tearDown(self):
@@ -46,7 +51,7 @@ class EffectivenessTests(unittest.TestCase):
         self.spec['media'][0]['path'] = new
         self.control['assets'][0].update(path=new, source_path=old)
         seal(self.doc)
-        packets = d.eval_request(self.doc, 3, self.root)
+        packets = d.eval_request(self.doc, 3, self.root,additional_review=EXTRA)
         self.assertTrue(Path(packets[0]['png_files'][0]['path']).samefile(self.root / old))
         self.assertTrue((self.root / old).exists())
         self.assertFalse((self.root / new).exists())
@@ -55,7 +60,7 @@ class EffectivenessTests(unittest.TestCase):
         self.missing_reference()
         before = copy.deepcopy(self.control['eval_requests'])
         with self.assertRaisesRegex(b.Invalid, 'Preflight blocked'):
-            d.eval_request(self.doc, 3, self.root)
+            d.eval_request(self.doc, 3, self.root,additional_review=EXTRA)
         self.assertEqual(self.control['eval_requests'], before)
 
     def test_supplied_reference_content_and_blind_scenarios(self):
@@ -66,23 +71,24 @@ class EffectivenessTests(unittest.TestCase):
         self.spec['references'][0]['sha256'] = b.digest(data)
         self.control['assets'].append({'path': path, 'sha256': b.digest(data)})
         seal(self.doc)
-        packets = d.eval_request(self.doc, 3, self.root)
+        packets = d.eval_request(self.doc, 3, self.root,additional_review=EXTRA)
         import source_pool
         self.assertEqual(source_pool.Reader(packets[0]).resolve(self.spec['references'][0]['id']), ['approved'])
         for packet in packets[:2]:
             self.assertTrue(all('expected' not in row for row in packet['spec']['test_cases']))
-        self.assertEqual(packets[2]['spec']['test_cases'], self.spec['test_cases'])
+        self.assertEqual(len(packets),1)
+        self.assertEqual(packets[0]['review_role'],'COMPLETE_BLIND_REVIEW')
         self.assertTrue(all('expected' in row for row in self.spec['test_cases']))
 
     def test_open_business_decision_stops_reader_spend(self):
         self.control['intake'] = [{'id': 'OPEN-01', 'status': 'OPEN', 'owner': 'CONSULTANT',
                                   'domain': 'BUSINESS', 'question': 'Who may approve?'}]
         with self.assertRaisesRegex(b.Invalid, 'D2_ZERO_OPEN'):
-            d.eval_request(self.doc, 3, self.root)
+            d.eval_request(self.doc, 3, self.root,additional_review=EXTRA)
 
     def test_no_physical_root_is_not_verified_input(self):
         with self.assertRaisesRegex(b.Invalid, 'INPUT_ROOT_REQUIRED'):
-            d.eval_request(self.doc, 3)
+            d.eval_request(self.doc, 3,additional_review=EXTRA)
         self.assertEqual(h.check_plan(self.doc)['physical_evidence'], 'NOT_RUN')
 
     def test_file_tampering_invalidates_cache_before_final_build(self):
@@ -189,7 +195,9 @@ class EffectivenessTests(unittest.TestCase):
         self.control['eval_rounds'] = []
         report = preflight.status(self.doc, self.root)
         self.assertEqual(report['preflight'], 'PASS')
-        self.assertIn('eval-request', report['next_action'])
+        self.assertIn('already issued reader', report['next_action'])
+        self.control['eval_requests'] = []
+        self.assertIn('eval-request', preflight.status(self.doc,self.root)['next_action'])
 
 
 if __name__ == '__main__':

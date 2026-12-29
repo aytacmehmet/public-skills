@@ -223,9 +223,10 @@ def record_check(doc,name,input_sha256,status,assets_root=None):
     control.setdefault('check_cache',{})[name]={'input_sha256':input_sha256,'status':status}
 
 def archive_reviews(control):
-    if control.get('eval_rounds'):
+    if control.get('eval_rounds') or control.get('eval_requests'):
         control.setdefault('review_history',[]).append({'rounds':copy.deepcopy(control['eval_rounds']),
-          'requests':copy.deepcopy(control.get('eval_requests',[]))})
+          'requests':copy.deepcopy(control.get('eval_requests',[])),
+          'confirmation':{key:copy.deepcopy(control.get(key)) for key in ('review_execution_confirmed','review_confirmation_receipt','review_confirmation_protocol','review_confirmation_sha256')}})
 
 def verify_references(spec,files,decoded=None):
     import delivery as d
@@ -300,6 +301,7 @@ Recorded local/reviewer checks do not prove SAP activation, runtime or UAT.
 ''').encode()}
 
 def build(doc,assets_root,include_excel=True):
+    import preparation_log
     import profile_runtime
     profile_runtime.physical_admit(doc,'release',assets_root)
     import delivery as d
@@ -353,6 +355,7 @@ def build(doc,assets_root,include_excel=True):
     manifest={'schemaVersion':'3.0','development_id':spec['meta']['development_id'],'handoff_version':spec['meta']['handoff_version'],
       'fs_version':spec['meta']['fs_version'],'spec_sha256':d.revision(spec),'roles':{k:v for k,v in roles.items() if v in files or k=='manifest'},
       'baseline':spec['baseline'],'linked_handoffs':spec['dependencies'],
+      'delivery_reference':preparation_log.reference(doc,d.revision(spec)),
       'files':[{'path':n,'sha256':b.digest(data),'bytes':len(data)} for n,data in sorted(files.items())], 'self_hash':'EXTERNAL'}
     manifest['files'].append({'path':roles['manifest'],'sha256':None,'bytes':None})
     files[roles['manifest']]=b.encode(manifest).encode()
@@ -406,7 +409,8 @@ def verify(path,expected_name=None):
         for role,wanted in [('objects',{'objects':spec['objects']}),('technical_decisions',{'decisions':spec['developer_decisions']}),('architecture',spec['architecture']),('references',{'references':spec['references']})]:
             if decoded[roles[role]]!=wanted: raise b.Invalid('Projection differs: '+role)
         report=decoded[roles['readiness']]
-        if report['decision']!='DELIVERABLE' or report['spec_sha256']!=d.revision(spec) or any(report['open_counts'].values()) or any(r['status']!='PASS' for r in report['layers']) or len(report['rounds'])<2 or any(r['status']!='PASS' or r['new_open_count']!=0 or r['reader_count']<3 for r in report['rounds'][-2:]): raise b.Invalid('Release reviews not clean')
+        import review_policy
+        if report['decision']!='DELIVERABLE' or report['spec_sha256']!=d.revision(spec) or any(report['open_counts'].values()) or any(r['status']!='PASS' for r in report['layers']) or not review_policy.report_clean(report): raise b.Invalid('Release reviews not clean')
         pending=sum(x['status']=='OPEN' for x in spec['developer_decisions'])
         if report.get('technical_open_count')!=pending or report.get('coding_readiness')!=('READY_FOR_DEVELOPER_DECISIONS' if pending else 'READY_FOR_CODING'): raise b.Invalid('Technical readiness differs')
         for media in spec['media']:

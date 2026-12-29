@@ -65,7 +65,7 @@ def catalog():
                                       'availability': 'UNKNOWN', 'applied': False}
                                 for host, pair in [('codex', codex[index]),
                                                    ('claude', claude[index])]},
-          'quality': {'full_readers_per_round': 3, 'consecutive_clean_rounds': 2,
+           'quality': {'full_readers_per_round': 1, 'consecutive_clean_rounds': 1,
                       'round_limit': 4, 'nested_children_allowed': False,
                       'single_writer': True, 'quality_reduction_allowed': False}})
     return {'version': VERSION, 'profiles': profiles, 'global_child_limit': 3,

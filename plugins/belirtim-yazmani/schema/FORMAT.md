@@ -12,4 +12,5 @@ chains. No expression/pseudocode; write business rules and input/output examples
 Every artifact is a projection of the same complete target. Excel optional and non-authoritative;
 PNG authoritative only for layout. Baseline/delta are explicit; stable IDs retain order/presence.
 Public manifest lists itself, self-hash external to avoid circularity. Other file hashes exact.
+Manifest delivery_reference is an opaque receiver-side intake value bound to spec_sha256; developers do not need it.
 ZIP naming follows the user's project rule, not an automatically imposed semver/slug policy.

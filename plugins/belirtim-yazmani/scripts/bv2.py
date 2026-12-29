@@ -93,6 +93,7 @@ def schema_check(doc):
 
 def neutrality(value,path=''):
     errors=[]
+    if path=='/delivery/control/preparation_log': return errors
     if isinstance(value,dict):
         for k,v in value.items():
             if k in BAD_FIELDS: errors.append({'code':'PRODUCER_FIELD','path':path+'/'+k,'message':'Producer/model/implementation field is forbidden'})
@@ -412,6 +413,7 @@ def main(argv=None):
         if op=='release-approve': q.add_argument('--defaults',action='store_true')
     q=sub.add_parser('profile');q.add_argument('--collection',required=True)
     q=sub.add_parser('eval-request');q.add_argument('source');q.add_argument('--round',type=int,required=True);q.add_argument('--output',required=True);q.add_argument('--assets-root')
+    q.add_argument('--additional-review',action='store_true');q.add_argument('--reason');q.add_argument('--receipt');q.add_argument('--confirmed',action='store_true')
     q=sub.add_parser('eval-record');q.add_argument('source');q.add_argument('record')
     q=sub.add_parser('read-reference');q.add_argument('source');q.add_argument('--reference-id',required=True,action='append');q.add_argument('--allow-legacy',action='store_true')
     q=sub.add_parser('feedback');q.add_argument('source');q.add_argument('--category',required=True);q.add_argument('--defect',required=True)
@@ -506,6 +508,7 @@ def main(argv=None):
 
 
 def _workspace_command(a):
+    import preparation_log
     doc=load(a.source)
     if a.cmd.startswith('work-'):
         import profile_runtime
@@ -516,7 +519,10 @@ def _workspace_command(a):
         output(result);return
     if a.cmd in ('release-upgrade','questions','check-plan','check-record','preflight','status'):
         import handoff3 as h
-        if a.cmd=='questions': output({'questions':h.consultant_questions(doc),'technical_questions_sent_to_consultant':False});return
+        if a.cmd=='questions':
+            rows=h.consultant_questions(doc)
+            preparation_log.observe(doc);save(doc,a.source,True)
+            output({'questions':rows,'technical_questions_sent_to_consultant':False});return
         if a.cmd in ('preflight','status'):
             import preflight
             output(preflight.inspect(doc,a.assets_root or Path(a.source).parent) if a.cmd=='preflight' else preflight.status(doc,a.assets_root or Path(a.source).parent));return
@@ -530,6 +536,7 @@ def _workspace_command(a):
         if a.cmd=='release-init':
             delivery.release_init(doc)
             doc['delivery']['control']['work_profile_required']=True
+            preparation_log.observe(doc,start=True)
         elif a.cmd=='release-inspect': output(delivery.evaluate(doc));return
         elif a.cmd=='release-approve':
             spec,control=delivery.get_state(doc)
@@ -537,11 +544,13 @@ def _workspace_command(a):
             if a.defaults: control.update(approved_defaults_sha256=delivery.defaults_sha(spec),defaults_approval_receipt=a.receipt)
             else: control.update(approved_spec_sha256=delivery.revision(spec),approval_receipt=a.receipt)
         elif a.cmd=='confirm-reviews':
-            import source_pool
-            _,control=delivery.get_state(doc);control.update(review_execution_confirmed=True,review_confirmation_receipt=a.receipt,review_confirmation_protocol=source_pool.PROTOCOL)
+            delivery.confirm_reviews(doc,a.receipt)
         elif a.cmd=='eval-request':
             import source_pool
-            packets=delivery.eval_request(doc,a.round,a.assets_root or Path(a.source).parent)
+            if not a.additional_review and any((a.reason,a.receipt,a.confirmed)):
+                raise Invalid('Additional review fields require --additional-review')
+            authority={'reason':a.reason,'receipt':a.receipt,'confirmed':a.confirmed} if a.additional_review else None
+            packets=delivery.eval_request(doc,a.round,a.assets_root or Path(a.source).parent,additional_review=authority)
             source_pool.save_packets(packets,a.output,doc['delivery']['control'])
         elif a.cmd=='eval-record': delivery.record_round(doc,load(a.record))
         else: delivery.feedback(doc,a.defect,a.category)
@@ -557,23 +566,25 @@ def _workspace_command(a):
         output(result);return
     if a.cmd=='patch':
         prior_control=doc.get('delivery',{}).get('control',{}) if isinstance(doc.get('delivery'),dict) else {}
-        protected={key:copy.deepcopy(prior_control[key]) for key in ('work_profile','work_profile_required') if key in prior_control}
+        protected={key:copy.deepcopy(prior_control[key]) for key in ('work_profile','work_profile_required','preparation_log') if key in prior_control}
         if a.path.startswith('/approval'): raise Invalid('Use explicit approve command')
         if a.path.startswith('/delivery/control/work_profile'):
             raise Invalid('Use work-select/begin/finish; the episode ledger cannot be reset by patch')
+        if a.path.startswith('/delivery/control/preparation_log'): raise Invalid('The preparation log is recorded by the runtime, not by patch')
         if doc.get('delivery') is not None:
             import work_profiles
             work_profiles.admit(doc,'write')
         if doc.get('delivery') is not None and a.path.startswith('/content'): raise Invalid('Imported legacy content is reference-only after release-init; edit delivery.spec')
         pointer(doc,a.path,json.loads(a.value) if a.value is not None else None,a.remove)
         after_control=doc.get('delivery',{}).get('control',{}) if isinstance(doc.get('delivery'),dict) else {}
-        if protected!={key:after_control[key] for key in ('work_profile','work_profile_required') if key in after_control}:
+        if protected!={key:after_control[key] for key in ('work_profile','work_profile_required','preparation_log') if key in after_control}:
             raise Invalid('Patch cannot replace or remove a managed episode or selection requirement')
         if doc.get('delivery') is not None and a.path.startswith('/delivery/spec'):
             import delivery
             delivery.invalidate(doc,defaults=a.path.startswith('/delivery/spec/functional_defaults'))
         if schema_check(doc): raise Invalid('Patch violates data contract')
         doc['approval']={'status':'DRAFT','payloadSha256':None,'by':None,'date':None,'receipt':None}
+        preparation_log.observe(doc)
         save(doc,a.source,True); output({'path':a.source,'approval':'DRAFT'}); return
     if a.cmd=='approve':
         if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',a.date): raise Invalid('Use ISO date supplied with approval')

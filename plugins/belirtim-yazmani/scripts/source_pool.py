@@ -6,7 +6,9 @@ from pathlib import Path
 
 import bv2 as b
 
-PROTOCOL = '3.3'
+import review_policy
+
+PROTOCOL = review_policy.CURRENT_PROTOCOL
 POOL_VERSION = 1
 MAX_PACKET_BYTES = 16 * 1024 * 1024
 MAX_TOTAL_BYTES = 3 * MAX_PACKET_BYTES
@@ -116,9 +118,9 @@ class Reader:
         if not isinstance(references,list) or any(not isinstance(row,dict) or not isinstance(row.get('id'),str) or not row['id'] for row in references):
             raise b.Invalid('Reader references must be identity-bound objects')
         protocol = packet.get('protocol')
-        if protocol != PROTOCOL and protocol != '3.2':
+        if protocol not in (PROTOCOL, review_policy.LEGACY_PROTOCOL, '3.2'):
             if not allow_legacy or protocol not in ('3.0', '3.1'):
-                raise b.Invalid('Unsupported or stale reader protocol; fresh 3.3 issuance required')
+                raise b.Invalid('Unsupported or stale reader protocol; fresh 3.4 issuance required')
             self.legacy_read_only = True
             self.references = {r['id']: r for r in references}
             if len(self.references) != len(references):
@@ -136,7 +138,7 @@ class Reader:
                 self.sources.setdefault(key, {'content': ref['content'], 'content_sha256': digest})
             return
         if protocol == '3.2' and not allow_legacy:
-            raise b.Invalid('Unsupported or stale reader protocol; fresh 3.3 issuance required')
+            raise b.Invalid('Unsupported or stale reader protocol; fresh 3.4 issuance required')
         self.legacy_read_only = protocol != PROTOCOL
         self.pooled = True
         pool = packet.get('source_pool', {})
@@ -173,7 +175,7 @@ class Reader:
             raise b.Invalid('Source pool binding hash differs')
         if packet.get('request_sha256') != value_sha({k: v for k, v in packet.items() if k != 'request_sha256'}):
             raise b.Invalid('Issued request hash differs')
-        if not self.legacy_read_only:
+        if protocol in (PROTOCOL, review_policy.LEGACY_PROTOCOL):
             import review_contract
             review_contract.assert_scenario_packet(packet)
 
@@ -192,10 +194,10 @@ class Reader:
 
 
 def save_packets(packets, directory, control=None):
-    """Bound all three encodings before writing any new packet file."""
+    """Bound every issued encoding before writing any new packet file."""
     check_volume(packets, control)
     import review_contract
-    if any(type(p.get('round')) is not int or p['round']<1 or p.get('reader_id') not in review_contract.READER_ROLES for p in packets):
+    if any(type(p.get('round')) is not int or p['round']<1 or p.get('reader_id') not in review_policy.policy(p.get('protocol'))['roles'] for p in packets):
         raise b.Invalid('Invalid reader packet output identity')
     names = {str(p['round']) + '-' + p['reader_id'] + '.toon': p for p in packets}
     if len(names) != len(packets):

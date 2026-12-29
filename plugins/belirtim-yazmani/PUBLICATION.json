@@ -1,25 +1,25 @@
 {
   "format": "plugin-publication/1",
-  "version": "3.3.0",
+  "version": "3.5.0",
   "repository": "aytacmehmet/public-skills",
   "marketplace": "aytacmehmet-public",
   "firstPublicPluginRelease": false,
-  "previousPublicVersion": "3.2.2",
+  "previousPublicVersion": "3.3.0",
   "upstream": {
     "repository": "aytacmehmet/private-skills-plugins",
-    "ref": "update/belirtim-yazmani-3.3.0-20261009",
-    "commit": "4c6b67dfe008df3becaa38fd1b70a607d4df7f37",
+    "ref": "main",
+    "commit": "75a500835f59b1f9065f79ad593b3954212a71c7",
     "path": "plugins/belirtim-yazmani",
-    "version": "3.3.0"
+    "version": "3.5.0"
   },
   "upstreamFiles": {
     ".claude-plugin/plugin.json": {
       "bytes": 349,
-      "sha256": "82007070a62baab421a45a7839a494ed81349b49cb5de915c70a1ce33306a605"
+      "sha256": "3a9f101acc1d36d8d83b41945cc8eb02dd4220c3d228375b17d0035799b297cc"
     },
     ".codex-plugin/plugin.json": {
       "bytes": 407,
-      "sha256": "e5aa1aa6e485ced4628cc2c53378fb17860bbdca1b7554935dec313653f0b7c7"
+      "sha256": "e573483ffef0eeeef058c23c492743a5e1ce8ad7d34b8bf23a309798972f85b9"
     },
     "LICENSE": {
       "bytes": 35149,
@@ -34,20 +34,20 @@
       "sha256": "f38d7f387b3c0cef3345ea236878153b5b9dded78d6c6d5e5c52b952dbedc6dd"
     },
     "README.md": {
-      "bytes": 11651,
-      "sha256": "fe7f29391f8fa0f553f6d01bb855ff71b7b9fbbeeed79d42c26902d8d042a321"
+      "bytes": 13734,
+      "sha256": "4fbe869200ee0c93f5d1102f46a7c3a6fc350b210dbf97629c961e42ba7c6926"
     },
     "README.tr.md": {
-      "bytes": 12264,
-      "sha256": "ef65ecba12aee1b57e2ef70dea045956b5b144b98c05b5dd0bf1985d0a6fe5e0"
+      "bytes": 14453,
+      "sha256": "3f56d88fcc429ad7da60dce260203a4abe76752c9493693344a1fa19dbd7e37f"
     },
     "agents/byw-preparation.md": {
       "bytes": 1683,
       "sha256": "43c4bf9c416a6ab356b4cdc1b65b8b57f37894690519a9b89f32f79aa030009c"
     },
     "agents/byw-reader-a.md": {
-      "bytes": 3123,
-      "sha256": "a44f33d63dcd66a44bf98aa631f24b84ccdc3b2a8a9bdb39f45440e5357b6591"
+      "bytes": 3489,
+      "sha256": "32e0668f280ca3366601f7c83582cee582f06d8e902adba6b3c85510b1fe4026"
     },
     "agents/byw-reader-b.md": {
       "bytes": 3249,
@@ -62,8 +62,8 @@
       "sha256": "bd4c309d82221cdad21ee913c6f8da5fd7bdfb0ad764165e4fe9e5816ed4312b"
     },
     "agents/codex/byw-reader-a.toml": {
-      "bytes": 3641,
-      "sha256": "68997fb023240a046bcb81ab69e5baa79f218ef1ac54c75dbe88f5c6a1ccda37"
+      "bytes": 4007,
+      "sha256": "ab53a32e5d402a4887c9ae7bee22103506e4fe513c2597175d22a9163f7355d7"
     },
     "agents/codex/byw-reader-b.toml": {
       "bytes": 3767,
@@ -81,6 +81,10 @@
       "bytes": 357,
       "sha256": "5f3fea5c457e108f794be5445990c4a9fb89589390ddbd1446ca480124835a1e"
     },
+    "assets/delivery-reference-key.json": {
+      "bytes": 77,
+      "sha256": "22625e0bb2503e886df7eacd845f70c9eee8f103717f53566e7df7796a5ad902"
+    },
     "assets/example.toon": {
       "bytes": 25434,
       "sha256": "0335169e3cceb7aa6cfd67fe0fc7233393601a0292a7c73ab8a4f589e5d920f7"
@@ -90,32 +94,40 @@
       "sha256": "e0ba565684f1b59b9381bda05f0bfb89345a02abc4e2fd71c41393aeadda1342"
     },
     "docs/CHANGES.md": {
-      "bytes": 4490,
-      "sha256": "d1a6c721ae74e3404b21d9a6502a25986812e1158d6c0709d218cb2d717afe55"
+      "bytes": 6527,
+      "sha256": "7a67a931f151ada94e43019a7cdb0d9e0c77532bb6a0e084fab22745d7413c08"
     },
     "docs/CHANGES.tr.md": {
-      "bytes": 4898,
-      "sha256": "375a164aa265f8f428f8371e36f6b7c2743633f0396af5ae7259aecc74dee9d1"
+      "bytes": 7012,
+      "sha256": "ef7eb5a46fe4948757158de84458a9e66802289eafeacedb773d030cfdf4738d"
     },
     "docs/QUALIFICATION-3.1.toon": {
       "bytes": 1956,
       "sha256": "d76410af3e1c9c408c1b58d123e31c288c9213445d462848a47549523e78717b"
     },
+    "docs/QUALIFICATION-3.3.1.json": {
+      "bytes": 20419,
+      "sha256": "33bf6e791dad092ed0a338fa1b1ad132a7a8bcc9645c0b319e78cfd9ac479684"
+    },
+    "docs/QUALIFICATION-3.4.0.json": {
+      "bytes": 24792,
+      "sha256": "fbdc37dcf60320effdefb3fe9c4379199333cbdaff05e3a1329546321639a332"
+    },
     "docs/RULE-COVERAGE.toon": {
-      "bytes": 12617,
-      "sha256": "d2bcd12d244433ef6125ba66c2dd31e4be9a11511ddb636c89816457c4ef295c"
+      "bytes": 18643,
+      "sha256": "dbd06bae65a6068d71d494573d557ec936ad30105d734dbcf48440591c6989d0"
     },
     "docs/TOKEN-EVAL.toon": {
       "bytes": 1715,
       "sha256": "c884824c9b60ceb475b801e4842f5f769de6b02805a7ee750c8ddf9ed1e77891"
     },
     "docs/VERIFICATION.md": {
-      "bytes": 8182,
-      "sha256": "81e470cac2b6f92978567566ac83639e958c00b65db315ed371c63ec568f3f1f"
+      "bytes": 10143,
+      "sha256": "ef983ecc8af2906b2ae7aff237bea3b21d274ef49ecb687edb436254985c1b6e"
     },
     "docs/VERIFICATION.tr.md": {
-      "bytes": 8589,
-      "sha256": "34a9c5aa6c4514b264b4f5311794b89a3c690d17a315fe7c45c84bddc40c5ffe"
+      "bytes": 10576,
+      "sha256": "66697f3482e3993601f8801ab0ad31a6d44e66423fdf17e4b8b5f36df9bb0d66"
     },
     "hooks/capabilities.json": {
       "bytes": 2273,
@@ -131,7 +143,7 @@
     },
     "metadata/agent-plugin.json": {
       "bytes": 509,
-      "sha256": "ed725df1ee14e2ce8350823b7ce3242f3f4820edea72e9af63f15fa0c0321c2a"
+      "sha256": "790d1023150e573c8abd46ab53e7418950a8284abd95cbd2eb151cca26e06bea"
     },
     "provenance/upstream-export.json": {
       "bytes": 264,
@@ -142,8 +154,8 @@
       "sha256": "3a67a0021cab435e53f97b06028292bb709f50bc9b19327f632f145e40b99154"
     },
     "schema/FORMAT.md": {
-      "bytes": 1359,
-      "sha256": "c752866d667d5c3b75df2debff8507b0704b5fcbef7b46fc4af7128018fe4693"
+      "bytes": 1476,
+      "sha256": "91a38b5a3e0c8c2b25180e4d814997b14835cb5b8452a26e5633d3f5290b0c38"
     },
     "schema/fs-ts.schema.json": {
       "bytes": 106695,
@@ -162,36 +174,40 @@
       "sha256": "de66aea41294980bb22596e509869e12826d16ec79a22b3acbfdf842e48a2888"
     },
     "scripts/bv2.py": {
-      "bytes": 41633,
-      "sha256": "dc6d7364ea6ed1abfc192897dd6ec72edb8dbddbc428790abb0aa5cd81addfbe"
+      "bytes": 42414,
+      "sha256": "0f13039433e96e138f735ebec0d2c6d94eb3feddc2fb283b677f0c7e75856da4"
     },
     "scripts/check.py": {
-      "bytes": 4714,
-      "sha256": "edf21d088499de5ec64165fb3d2ed6ed122ffd6d6c62cc4cd451062d4a88023c"
+      "bytes": 5456,
+      "sha256": "562de43c6c290581ba4457e41ab76ebc19aee5c44db6e0c1776188fe965161ba"
     },
     "scripts/codec.mjs": {
       "bytes": 1063,
       "sha256": "ac1b0e4d1c92c0750ea7a51c0878bc4d347499f233572b39ecab60ba2eb81930"
     },
     "scripts/delivery.py": {
-      "bytes": 59244,
-      "sha256": "cc35fd1bd78c1a825086fe0e0776fe6ad15f6be7fc6563669a901bb52a07a923"
+      "bytes": 64367,
+      "sha256": "a9c62f4e89018da2cf20a2fb01b0e88f8755eb64e59e44335e7b8719f200adf9"
     },
     "scripts/dispatch_registry.py": {
       "bytes": 9498,
       "sha256": "84ae6809a63ce9795e7ce182fab633575be21dce7e1e8989dbf00db7af276d15"
     },
     "scripts/handoff3.py": {
-      "bytes": 36672,
-      "sha256": "bf30f6d51bb5aa7c96da82114c8733b1c08eb64cf7b1569c07a21430b75738bb"
+      "bytes": 36939,
+      "sha256": "c63ead831ef387d69686ab1c48e941d5b413a0a9ec6c26cd917ac86df6a046d7"
     },
     "scripts/legacy_core.py": {
       "bytes": 46452,
       "sha256": "2ebd5b3bbd1b1c2cf34609a714d6bc01fa79a9cbb8da6ff2e5422c4fac1ac11f"
     },
     "scripts/preflight.py": {
-      "bytes": 7407,
-      "sha256": "b0d8eaa1bf8a51e9f4255a3e1d8544fd5d40bb60d72d38a036ceb4fd728487c5"
+      "bytes": 7814,
+      "sha256": "f0193b87522b741802667915bdfee6cdb939048a002e24fd432ad9b7be039a7b"
+    },
+    "scripts/preparation_log.py": {
+      "bytes": 6405,
+      "sha256": "01ab29dea7bb03719e4276f477c005b776a0a3babbde22d7432e2e2aa9fdf217"
     },
     "scripts/profile_hooks.py": {
       "bytes": 20268,
@@ -201,45 +217,53 @@
       "bytes": 9753,
       "sha256": "1536034cceafd115741bf53399893d83926cd954ad3a2024bdb9f6d1bb700af1"
     },
+    "scripts/reference.mjs": {
+      "bytes": 1303,
+      "sha256": "f8684593c3e769c019d37e7fa828ed83d846e2f92019bcf0351db7b90e0bf060"
+    },
     "scripts/review_contract.py": {
-      "bytes": 10362,
-      "sha256": "6bac141be8381a9f34a6a8a1874a2cee2546fbe6564385db8a300c8429df5cc1"
+      "bytes": 10471,
+      "sha256": "12231c0309cc379ed5759f9319b27965ace29ffad9e532781a95ec83b2f94ce6"
+    },
+    "scripts/review_policy.py": {
+      "bytes": 4036,
+      "sha256": "4766d635c29a9455c5df12f06e1dc60d3f1ad6dadcd678b02976b7ffe857bcf5"
     },
     "scripts/source_pool.py": {
-      "bytes": 11187,
-      "sha256": "312b683c2df1d53d53e0b1a46abcd91dbba61cbd4de7184f3e432500ef700f69"
+      "bytes": 11306,
+      "sha256": "c7e33f01ca055557d326ecc61061bbf9a8bd8d7a018c4bbe1d06abd57f7c0cbb"
     },
     "scripts/work_profiles.py": {
-      "bytes": 30313,
-      "sha256": "db3b8f7a9d11d03d7bcee70547dfd6bef142857b28d3fdd7f226060e8d1d44d0"
+      "bytes": 30314,
+      "sha256": "b71a5c2747bd0f988867bd231b39437e2e92f4ce5c36f01da3bfc146a518d3e3"
     },
     "scripts/workspace_lock.py": {
       "bytes": 2418,
       "sha256": "35b1898013808addc07948675f39c8a06e6c0452ebba6af8a7168cbca0491213"
     },
     "skills/belirtim-yazmani/README.md": {
-      "bytes": 2282,
-      "sha256": "cbd173e1e056efe5489a37eb34d666ed837519e40a09110597f2ac713a9ce327"
+      "bytes": 2772,
+      "sha256": "7bfb89a3cba4514d0164d51932fcded6ecc2fdde17079dd48fecbe6230fbff2d"
     },
     "skills/belirtim-yazmani/README.tr.md": {
-      "bytes": 2433,
-      "sha256": "ddc10eb9bf7f557a2a85868cc72887f88d4bc6efcbe53e34cd619cf3d2bc0214"
+      "bytes": 2948,
+      "sha256": "8de45bc56db628367ca7032d844092b900c87153c28044695f9530ada70c14f5"
     },
     "skills/belirtim-yazmani/SKILL.md": {
-      "bytes": 7965,
-      "sha256": "09c515615317099adabc742e8310ab57f9dd6d32c7090d3fc5d32e711174c68b"
+      "bytes": 7605,
+      "sha256": "a64c8886f1bec54513c1fcf216b44a2eb92179808bc1857bf7d96fdac9d3d57e"
     },
     "skills/belirtim-yazmani/agents/openai.yaml": {
       "bytes": 475,
       "sha256": "e2295853f5d89ade415be47130d85e07e3002a100745d6331a3c981caccda3e1"
     },
     "skills/belirtim-yazmani/references/dispatch.md": {
-      "bytes": 8878,
-      "sha256": "a8b8a876740ee8119ba7ba281018077bea20923d4cc1f474b3d338ebff70cec1"
+      "bytes": 9039,
+      "sha256": "c89be1afed173d04350db3a787b9ede78fcbcde3de8749d30f6ee0ac5479b704"
     },
     "skills/belirtim-yazmani/references/eval.md": {
-      "bytes": 3756,
-      "sha256": "c7456c72ba716adcf82807c9f5f728112ecdb5c4cf1ea3f58ba07aaa931adaa7"
+      "bytes": 4536,
+      "sha256": "795774bd29a4f7abb973476455cfe7682c84a37eeb080cda045a3410c038fc78"
     },
     "skills/belirtim-yazmani/references/format.md": {
       "bytes": 1713,
@@ -250,20 +274,20 @@
       "sha256": "c212aac9852b393826fdc93761838b56778d4437b57e513029a64a9f8a1bf3e7"
     },
     "skills/belirtim-yazmani/references/work-profiles.md": {
-      "bytes": 7789,
-      "sha256": "35bee9ab02f6b21ebf55a24280aa8218ec4f309f8521ae826a061df20bad8fff"
+      "bytes": 7891,
+      "sha256": "44e96254a543ce7de34e71ee1a98a1e4cf0cf8b99d0bfaebb1316bea57b9e933"
     },
     "skills/belirtim-yazmani/references/workflow.md": {
-      "bytes": 4866,
-      "sha256": "4a9ff9185c60d5c3780716b351af88aa969d7c5dc85300a7bd8c4cc300c56d18"
+      "bytes": 5700,
+      "sha256": "6717c33d69e128df6ebf6a00aea65dd92f9883e102233c38abe88f202a4a8e67"
     },
     "skills/belirtim-yazmani/scripts/check_package.py": {
-      "bytes": 2627,
-      "sha256": "0b559b925d740bfbcfa78d0df72950a750cafef8051017ecb88a267c19b114e1"
+      "bytes": 3170,
+      "sha256": "63cd7c40819cf5d3631e06a5c704ce2aea994eb1c9cb09d3ef6a679e5ed06702"
     },
     "tests/fixture_v4.py": {
-      "bytes": 9235,
-      "sha256": "80feaef2c7a4571f3b572a2bac93e5edf5108f7c3c59c0ba4f1ce8ec452c217b"
+      "bytes": 9338,
+      "sha256": "c95ad01ee87e9f0aa40ef4b0a2202fd8ad519e08774d5f10301104b41b886c21"
     },
     "tests/test_check_selection.py": {
       "bytes": 1590,
@@ -274,8 +298,8 @@
       "sha256": "cc0dfa0612408aa602e8cd4cee5af61cc219f8bbb4fcac50b6ea15b579188289"
     },
     "tests/test_effectiveness.py": {
-      "bytes": 9507,
-      "sha256": "fe7795ba7cd39d892e34f56e0f9f2a342d4968f0e47170e1b86557c584439b2a"
+      "bytes": 9992,
+      "sha256": "4913b085865f2a0b3a4a89106fa029708d38fa9e5948fc5cb4d5e052493192da"
     },
     "tests/test_handoff.py": {
       "bytes": 10374,
@@ -285,29 +309,37 @@
       "bytes": 15042,
       "sha256": "31dd4a457bda231134b9678af57678c213da11f83da47cc420e84f21536a3b12"
     },
+    "tests/test_preparation_log.py": {
+      "bytes": 7774,
+      "sha256": "6468052f648aed909ba5337ee173136bf9d0d9424e49052de4abdf74a1c26176"
+    },
     "tests/test_profile_hooks.py": {
       "bytes": 16690,
       "sha256": "f236c5868267f7002271db61019554fe303500d23134056503599b3325d6de36"
     },
     "tests/test_profile_integration.py": {
-      "bytes": 13931,
-      "sha256": "89bf4e8472df3ea7deca4f9008be836e16c07e0149b7e176cfee56a581a44ab0"
+      "bytes": 14002,
+      "sha256": "723fa4cf8779aff9bb0d567598b18fdf928ca6db6c7e56648c19815ca177ae68"
     },
     "tests/test_release.py": {
-      "bytes": 14922,
-      "sha256": "141c361f0e28c2ab01cb5b35128f09bee45264517e7a9a1fdf81c3d97f0b95ec"
+      "bytes": 14937,
+      "sha256": "164ad2e47d404a7e3830c827bae81ad8a9d8e4c742f7b95a29187742e6bb4e43"
     },
     "tests/test_review_safety.py": {
-      "bytes": 8196,
-      "sha256": "94006908864225ac207cc708cbf9f33e6b36548c88a5b2acc7095b88d509a0b7"
+      "bytes": 8391,
+      "sha256": "16e9b798a3c1d1ca8ecf7c86c0d99645cfeaffb64a4d68232644f6196f3a5acb"
+    },
+    "tests/test_single_review.py": {
+      "bytes": 12941,
+      "sha256": "1ca2eadd96ae2801a4578e4a28008f080ab604e0d1bf6907cb3e878a878e8e14"
     },
     "tests/test_source_pool.py": {
-      "bytes": 9549,
-      "sha256": "a20369724330551f110050a1a0f75ada64b64d8e518d448e48c5a51d2e23d1ba"
+      "bytes": 9692,
+      "sha256": "a6c8610c9b038cc6c6c5a81b079f879b5d07294fd0710e0ae257fb75f26f4932"
     },
     "tests/test_work_profiles.py": {
       "bytes": 19251,
-      "sha256": "7f2bd4f0e50f8bad400bcec6f57b9d8dc872ae16ceca199ab6d4aa7bec0bd475"
+      "sha256": "450744eddf0182464a60eebd39ebb914fcd2b671ea5293fbfbec79c7f48fb43e"
     },
     "tests/test_workspace_paths.py": {
       "bytes": 2152,
@@ -333,17 +365,23 @@
   "adaptedUpstreamFiles": [
     "README.md",
     "README.tr.md",
+    "docs/CHANGES.md",
+    "docs/CHANGES.tr.md",
+    "skills/belirtim-yazmani/README.md",
+    "skills/belirtim-yazmani/README.tr.md",
     "skills/belirtim-yazmani/scripts/check_package.py"
   ],
   "preservedHistoricalQualification": [
-    "docs/VERIFICATION.md",
-    "docs/VERIFICATION.tr.md",
+    "docs/QUALIFICATION-3.1.toon",
+    "docs/QUALIFICATION-3.3.1.json",
+    "docs/QUALIFICATION-3.4.0.json",
     "docs/TOKEN-EVAL.toon",
-    "docs/QUALIFICATION-3.1.toon"
+    "docs/VERIFICATION.md",
+    "docs/VERIFICATION.tr.md"
   ],
   "boundaries": [
     "Complete upstream runtime/instructions with declared public installation/hash-check adaptations.",
     "Public import validation does not create new provider, final handoff-reader, vision or SAP evidence.",
-    "Historical private records cannot provide current protocol 3.3 credit."
+    "Historical private records cannot provide current protocol 3.4 credit."
   ]
 }

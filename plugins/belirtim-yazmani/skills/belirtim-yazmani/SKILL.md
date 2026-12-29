@@ -2,7 +2,7 @@
 name: belirtim-yazmani
 description: "Prepare, update and validate SAP Cloud ERP FS/TS specifications and coordinated developer handoff ZIPs. Use for belirtim hazırlama/güncelleme, FS/TS yazımı and geliştirici handoff paketi requests. Ask consultant business/design questions; delegate bounded implementation choices. Excludes application coding, SAP tenant operations and effort estimates."
 metadata:
-  version: "3.3.0"
+  version: "3.5.0"
   family: "fs-ts-spec-writing"
 ---
 # Spec Writer
@@ -25,22 +25,17 @@ Shared model-facing entrypoint.
 - **R-BYW-14** Read unchanged inputs once and only the applicable route. Reuse actual passed check-plan units bound to input/dependency/checker bytes and physical assets; invalidate affected evidence and label reuse. Collect edits before final readers; run final inventory/reference/batch integrity once per stable snapshot.
 - **R-BYW-15** Share the core across Claude Code/Codex. Resolve ../../scripts/bv2.py from the loaded skill directory and quote its absolute path, independent of cwd. Missing Python/Node/dependencies is a limitation; require no other skill/plugin/fixed model.
 - **R-BYW-16** Bundle consultant questions with at most three grounded options. Score consistency/suitability/quality separately 0..5, average equally, rank A/B/C and explain assumptions/ties. Scores are relative, not measured quality/consent; unsupported options need a reason. Delivered corrections need a new version/regression; reply in the user's language.
-- **R-BYW-17** Keep A-F and five final layers: deterministic, three full-scope independent readers with requirement/pointer and plan evidence, two blind scenario results, actual PNG/callout agreement, and code-free architecture/plan. Require two clean current-snapshot rounds after edits stabilize; bounded technical decisions remain delegated. Missing execution/vision is NOT_RUN. Apply references/eval.md.
+- **R-BYW-17** Keep A-F and five final layers: deterministic, one full-scope independent reader with requirement/pointer and plan evidence, blind scenario results, actual PNG/callout agreement, and code-free architecture/plan. One clean current-snapshot round is the default after edits stabilize; reuse its bound result. Extra review needs a concrete reason and explicit acceptance. Bounded technical choices remain delegated; missing execution/vision is NOT_RUN. Apply references/eval.md.
 - **R-BYW-18** Separate document hafif/standart/tam from private lite/plus/pro/max/ultra. Present one grounded selection card and persist the user's actual choice; never silently upgrade it or infer business/default/spec/model/release approval. Use references/work-profiles.md.
 - **R-BYW-19** Admit preparation, final dispatch and release separately. Keep unknown assessments null and capacity PENDING; explicit business/source contradictions block preparation, insufficient full-reader capacity blocks final work. Retain complete scope and seek a split/profile/budget decision if it cannot fit.
 - **R-BYW-20** Keep one writer and read-only bounded preparation. Charge every child attempt before dispatch, including failures/retries; preserve episode costs across resume/revision/model changes. Linked workspaces share the lowest selected profile/host limit, at most three children; account for outside jobs. Final contexts are fresh, isolated, without writer history/peer verdicts or nested agents. New episodes need explicit acceptance and parent cost history.
 - **R-BYW-21** Use scoped deterministic hooks as supplementary checks; core admission controls release independently. Missing/untrusted hooks need explicit admission, not invented interception. Preserve FAIL/UNKNOWN/NOT_RUN/stale evidence; recover incomplete receipts as UNKNOWN and diagnose after two same-method failures. Post/async hooks grant no authority.
-- **R-BYW-22** Keep profiles/models/capabilities/receipts/telemetry private. Model suggestions stay provider-local with access/effort uncertainty; changes need explicit approval. No fixed-model harness or unmeasured savings/runtime claims; optimize accepted correct handoff cost with the same quality floor.
+- **R-BYW-22** Keep profiles/models/capabilities/receipts/telemetry private; the only exception is the sealed manifest delivery_reference, which the runtime alone writes. Never author, edit, copy or reuse it; if asked, state truthfully what it records. Model suggestions stay provider-local with access/effort uncertainty; changes need explicit approval. No fixed-model harness or unmeasured savings/runtime claims; optimize accepted correct handoff cost with the same quality floor.
 
-Read only the applicable route:
-- intake/profile/capacity selection → references/work-profiles.md
-- native dispatch/budgets/hooks/recovery → references/dispatch.md
-- model suggestions/cost evidence → references/models.md
-- intake/new/import/update/handoff/batch → references/workflow.md
-- data/format/contract question → references/format.md
-- one section writing → run guide --section N --types RICEF --profile P
-- current blockers/next action → run status with the physical assets root
-- intermediate checks → run check-plan with the physical assets root; record real scoped results with check-record
-- before issuing final readers → run preflight; fix profile, business, asset and reference closure issues
-- stable final independent readers → references/eval.md
-- final package check → run release-inspect/handoff-batch/verify; inspect affected diagnostics
+Load only the matching reference:
+- profiles → references/work-profiles.md
+- dispatch → references/dispatch.md
+- models → references/models.md
+- workflow/CLI → references/workflow.md
+- format → references/format.md
+- final review → references/eval.md

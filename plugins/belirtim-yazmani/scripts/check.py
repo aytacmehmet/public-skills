@@ -12,13 +12,19 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
 IMPACT={
+    'delivery.py':('test_release','test_handoff3','test_effectiveness','test_profile_integration','test_review_safety','test_source_pool','test_single_review'),
+    'handoff3.py':('test_handoff3','test_release','test_effectiveness','test_profile_integration','test_single_review'),
+    'bv2.py':('test_handoff','test_handoff3','test_release','test_profile_integration','test_workspace_paths','test_single_review'),
+    'review_policy.py':('test_single_review','test_release','test_profile_integration','test_review_safety','test_source_pool','test_work_profiles'),
     'work_profiles.py':('test_work_profiles','test_profile_integration','test_profile_hooks','test_coordination_limits'),
     'dispatch_registry.py':('test_profile_integration','test_profile_hooks','test_coordination_limits'),
     'profile_runtime.py':('test_work_profiles','test_profile_integration','test_profile_hooks','test_coordination_limits'),
     'profile_hooks.py':('test_profile_hooks',),
     'workspace_lock.py':('test_profile_integration','test_profile_hooks','test_coordination_limits','test_workspace_paths'),
     'source_pool.py':('test_source_pool','test_review_safety','test_profile_integration'),
-    'review_contract.py':('test_release','test_profile_integration','test_review_safety','test_source_pool'),
+    'review_contract.py':('test_release','test_profile_integration','test_review_safety','test_source_pool','test_single_review'),
+    'preparation_log.py':('test_preparation_log','test_handoff3','test_release','test_profile_integration'),
+    'reference.mjs':('test_preparation_log',),
     'preflight.py':('test_effectiveness','test_handoff3','test_profile_integration','test_review_safety','test_source_pool'),
 }
 

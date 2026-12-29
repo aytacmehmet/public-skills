@@ -116,6 +116,10 @@ def status(doc, assets_root):
         action = 'Resolve the listed profile, business and input issues; rerun preflight'
     elif any(row['code'] == 'APPROVAL_CURRENT' for row in report['issues']):
         action = 'Obtain genuine approval of this exact specification snapshot'
+    elif {row['code'] for row in report['issues'] if row['code'].startswith('F')} == {'F2_EXECUTION_CONFIRMATION'}:
+        action = 'Obtain genuine owner confirmation of the completed clean review; do not run another round'
+    elif any(row['code']=='F2_PENDING_REVIEW' for row in report['issues']):
+        action = 'Complete or recover the already issued reader; preserve its packet and charged attempt'
     elif any(row['code'].startswith('F') for row in report['issues']):
         action = 'Run fresh isolated eval-request readers, record actual answers, then confirm execution'
     else:

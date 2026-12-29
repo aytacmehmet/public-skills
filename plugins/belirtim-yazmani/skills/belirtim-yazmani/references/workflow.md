@@ -10,3 +10,16 @@
 - **R-BYW-WF-08** For each dependency keep a private dependency_contracts record: development_id, version, contract, content and requires_change. For a changed partner include its spec_sha256 and source_pointer; content must equal that pointer's complete needed contract. Use a contract section with self-contained data, not a whole unrelated implementation. Changed partners require their own workspaces and ZIPs. Batch checks version/name/source/ownership/rollout consistency and rejects cycles.
 - **R-BYW-WF-09** release-approve and confirm-reviews record only genuine current-snapshot human confirmations privately. Run preflight with the physical assets root before eval-request; originals mapped through source_path remain unchanged. Run final independent review only when business/design questions, architecture and references are complete; technical bounded choices may remain for the developer. Do not fabricate receipts. Validate actual PNGs and approved offline interactive exceptions; no mockup code is generated here.
 - **R-BYW-WF-10** handoff-batch input is TOON with developments entries containing workspace and assets_root paths scoped to the manifest directory. Use --output and --batch-id. All ZIPs are staged, individually verified and published together in one new batch directory; no early final main ZIP. Every ZIP includes its required dependency content and neutral developer starting/decision/acceptance guidance. No producer logs, tools, models or private approvals. verify checks the saved artifacts. feedback reopens the defect and requires a new version.
+
+## CLI routes
+
+Use the loaded skill's absolute runtime path and the verified interpreter from R-BYW-WF-01. Read only the applicable command row. Keep the physical assets root explicit.
+
+| Need | Command or next step |
+| --- | --- |
+| Write one section | guide --section N --types RICEF --profile P |
+| Current blockers and next action | status with the physical assets root |
+| Intermediate checks | check-plan with the physical assets root; record real scoped results with check-record |
+| Before issuing final readers | preflight; fix profile, business, asset and reference closure issues |
+| Stable final independent readers | references/eval.md; one complete independent blind reader and one clean stable round; reuse passed evidence |
+| Final package check | release-inspect/handoff-batch/verify; inspect affected diagnostics |
